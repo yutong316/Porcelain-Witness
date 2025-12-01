@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flows on Porcelain - 1900-1990 Era Style</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ceramic: {
+                black: '#111111', /* 纯黑 */
+                white: '#E0E0E0', /* 工业灰白 */
+                red: '#B22222',   /* 工业红 */
+                darkgray: '#2F4F4F', /* 深岩灰 */
+                lightgray: '#F5F5F5' /* 浅灰 */
+            },
+          },
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif'], /* 现代无衬线 */
+            display: ['"Righteous"', 'cursive'], /* 几何标题 */
+            serif: ['"Noto Serif SC"', 'serif'],
+          },
+          boxShadow: {
+            'industrial': '6px 6px 0px 0px rgba(17, 17, 17, 1)', /* 硬朗黑阴影 */
+            'industrial-hover': '3px 3px 0px 0px rgba(178, 34, 34, 1)', /* 红色悬停阴影 */
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Roboto:wght@300;400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 工业风粗边框 */
+      .border-industrial {
+        border: 3px solid #111111;
+      }
+      /* 网格背景 */
+      .bg-grid-pattern {
+        background-image: radial-gradient(#111 1px, transparent 1px);
+        background-size: 20px 20px;
+        background-color: #E0E0E0;
+      }
+      /* 图片黑白滤镜 */
+      .industrial-img {
+        filter: grayscale(100%) contrast(110%);
+        transition: filter 0.3s ease;
+      }
+      .industrial-img:hover {
+        filter: grayscale(0%) contrast(100%);
+      }
+      /* 滚动条 */
+      .section-scroll::-webkit-scrollbar { width: 8px; }
+      .section-scroll::-webkit-scrollbar-track { background: #E0E0E0; border-left: 2px solid #111; }
+      .section-scroll::-webkit-scrollbar-thumb { background: #111; }
+
+      /* --- 导航下拉菜单动画 --- */
+      .nav-dropdown {
+          display: none;
+          animation: fadeInDropdown 0.2s ease-in-out;
+      }
+      .group:hover .nav-dropdown {
+          display: block;
+      }
+      @keyframes fadeInDropdown {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      
+      /* 布局按钮样式 (工业风) */
+      .layout-panel {
+        position: fixed; top: 0; right: 0; width: 380px; height: 100vh;
+        background: #111; border-left: 4px solid #B22222; z-index: 9999;
+        padding: 40px 30px; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto; color: #E0E0E0;
+      }
+      .layout-panel.active { transform: translateX(0); }
+      
+      .layout-btn {
+        padding: 12px; border: 2px solid #555; margin-top: 5px; display: block; width: 100%; text-align: center; text-transform: uppercase; font-family: 'Righteous', cursive; transition: all 0.2s; cursor: pointer;
+      }
+      .layout-btn:hover { background: #B22222; color: #fff; border-color: #fff; box-shadow: 4px 4px 0 #fff; }
+    }
+  </style>
+
+  <style>
+    .artifact-image-wrapper { position: relative; cursor: pointer; }
+    .artifact-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; font-weight: bold;
+      background: rgba(17, 17, 17, 0.7); opacity: 0; transition: opacity 0.2s ease; font-family: 'Righteous', cursive; border: 4px solid #fff; margin: 10px;
+    }
+    .artifact-image-wrapper:hover .artifact-overlay { opacity: 1; }
+
+    .artifact-modal {
+      position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+    }
+    .artifact-modal.active { display: flex; }
+    .artifact-modal-backdrop {
+      position: absolute; inset: 0; background: rgba(17, 17, 17, 0.9); /* 纯黑背景 */
+    }
+    .artifact-modal-content {
+      position: relative; max-width: 90vw; max-height: 90vh;
+      background: #E0E0E0; border: 4px solid #111;
+      box-shadow: 8px 8px 0 #B22222; padding: 1rem; z-index: 1; border-radius: 0;
+    }
+    .artifact-modal-image-wrapper {
+      max-width: 80vw; max-height: 80vh; overflow: hidden; border: 2px solid #111; background: #fff;
+    }
+    .artifact-modal-image-wrapper img {
+      display: block; max-width: 100%; max-height: 80vh; object-fit: contain; filter: none !important; /* 弹窗内不加滤镜 */
+    }
+    .artifact-modal-close {
+      position: absolute; top: -20px; right: -20px; font-size: 1.5rem; width: 40px; height: 40px;
+      line-height: 36px; text-align: center; background: #B22222; color: #fff;
+      border: 2px solid #111; cursor: pointer; border-radius: 0; font-family: sans-serif; font-weight: bold;
+      box-shadow: 2px 2px 0 #111;
+    }
+    .artifact-modal-close:hover { background: #111; color: #B22222; border-color: #B22222; }
+  </style>
+</head>
+
+<body class="bg-ceramic-white text-ceramic-black font-sans scroll-smooth bg-grid-pattern">
+
+  <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-ceramic-white border-b-4 border-ceramic-black shadow-industrial" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+      <a href="layout-1900-1990.html" class="text-2xl font-display tracking-wider text-ceramic-black hover:text-ceramic-red transition-colors uppercase">
+        Porcelain<span class="text-ceramic-red">/</span>Witness
+      </a>
+      
+      <div class="hidden md:flex space-x-8 items-center font-bold text-sm tracking-widest uppercase h-full font-sans">
+        <a href="layout-1900-1990.html" class="hover:text-ceramic-red transition-colors">Home</a>
+        <a href="1900-1990layout collection.html" class="hover:text-ceramic-red transition-colors">Collections</a>
+        
+        <div class="relative group h-full flex items-center cursor-pointer">
+          <span class="hover:text-ceramic-red transition-colors flex items-center gap-1">
+            EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+          </span>
+          <div class="nav-dropdown absolute top-full left-0 w-64 pt-4">
+            <div class="bg-ceramic-black border-2 border-ceramic-white shadow-industrial">
+              <a href="1900-1990 timeline web.html" class="block px-6 py-4 text-sm text-white hover:bg-ceramic-red hover:text-white transition-colors border-b border-ceramic-white/20 font-mono">
+                > Timeline Narrative
+              </a>
+              <a href="1900-1990 technique narrative web.html" class="block px-6 py-4 text-sm text-white hover:bg-ceramic-red hover:text-white transition-colors border-b border-ceramic-white/20 font-mono">
+                > Craft Narrative
+              </a>
+              <a href="1900-1990 culture narrative web.html" class="block px-6 py-4 text-sm text-white hover:bg-ceramic-red hover:text-white transition-colors font-mono">
+                > Culture Narrative
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="1900-1990layout aboutus.html" class="hover:text-ceramic-red transition-colors">About Us</a>
+        <button id="layoutToggle" class="bg-ceramic-black text-white px-3 py-1 text-xs hover:bg-ceramic-red transition-colors font-mono border-2 border-transparent">
+          [1900-1990 ERA]
+        </button>
+      </div>
+      
+      <button class="md:hidden text-ceramic-black text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+    <div class="md:hidden hidden bg-ceramic-white border-b-4 border-ceramic-black absolute w-full z-50" id="mobileMenu">
+      <div class="container mx-auto px-4 py-6 flex flex-col space-y-4 font-bold font-sans uppercase tracking-widest text-ceramic-black">
+        <a href="layout-1900-1990.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">Home</a>
+        <a href="1900-1990layout collection.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">Collections</a>
+        
+        <div class="border-b-2 border-ceramic-black/10 pb-2">
+          <span class="block py-2 text-ceramic-red font-display">Exhibition</span>
+          <div class="flex flex-col pl-6 space-y-3 mt-2 border-l-4 border-ceramic-black">
+            <a href="1900-1990 timeline web.html" class="text-sm normal-case hover:text-ceramic-red font-mono">> Timeline Narrative</a>
+            <a href="1900-1990 technique narrative web.html" class="text-sm normal-case hover:text-ceramic-red font-mono">> Craft Narrative</a>
+            <a href="1900-1990 culture narrative web.html" class="text-sm normal-case hover:text-ceramic-red font-mono">> Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="1900-1990layout aboutus.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">About Us</a>
+        <button id="mobileLayoutToggle" class="py-2 text-left text-ceramic-red font-mono">[ Choose Layout ]</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout-panel" id="layoutPanel">
+    <div class="layout-close text-ceramic-white hover:text-ceramic-red" id="layoutClose">
+      <i class="fa fa-times text-2xl"></i>
+    </div>
+    <h3 class="text-3xl font-display text-ceramic-red mb-6 border-b-2 border-ceramic-white pb-2">SELECT ERA</h3>
+    
+    <div class="space-y-4">
+        <a href="layout-1500-1650.html" class="layout-btn bg-white text-black">1500 ~ 1650 (Ming)</a>
+        <a href="layout-1650-1800.html" class="layout-btn bg-white text-black">1650 ~ 1800 (High Qing)</a>
+        <a href="layout-1800-1900.html" class="layout-btn bg-white text-black">1800 ~ 1900 (Late Qing)</a>
+        <a href="layout-1900-1990.html" class="layout-btn bg-ceramic-red text-white border-white shadow-[4px_4px_0_#fff]">1900 ~ 1990 (Modern)</a>
+        <a href="layout-1990-2035.html" class="layout-btn bg-white text-black">1990 ~ 2035 (Contemporary)</a>
+        <a href="layout-2035-future.html" class="layout-btn bg-white text-black">2035 ~ Future</a>
+    </div>
+  </div>
+
+  <main class="pt-20 md:pt-24 pb-16">
+ 
+  <section class="bg-transparent border-b-4 border-ceramic-black bg-white">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-12 md:py-16 text-center">
+      <p class="text-xs font-mono tracking-[0.3em] uppercase text-ceramic-red mb-4 bg-ceramic-white inline-block px-2 py-1 border border-black shadow-sm">
+        Exhibition · Culture Narrative
+      </p>
+  
+      <h1 class="max-w-5xl mx-auto font-display text-5xl md:text-6xl lg:text-7xl text-ceramic-black mb-6 leading-none uppercase tracking-tighter text-shadow-retro">
+        Flows on Porcelain
+      </h1>
+      <div class="h-2 w-24 bg-ceramic-red mx-auto mb-6"></div>
+
+      <div class="max-w-4xl mx-auto">
+        <p class="text-xl md:text-2xl font-bold text-ceramic-darkgray mb-6 uppercase font-sans">
+           Civilizations in Motion & The Global Imagination
+        </p>
+        <p class="text-sm md:text-base text-ceramic-black leading-relaxed bg-ceramic-lightgray p-6 border-2 border-ceramic-black font-mono shadow-industrial">
+            "Through eight works spanning five centuries, this exhibition traces material importation, aesthetic adaptation, courtly 
+            hybrid painting, regional trade, urban consumption, political communication, and contemporary co-creation."
+        </p>
+    </div>
+  </section>
+  
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-12 md:py-16">
+      <figure class="mx-auto w-1/3 md:w-1/4 p-2 border-4 border-ceramic-black bg-white shadow-industrial transform rotate-1 hover:rotate-0 transition-transform duration-300">
+        <img src="images/map_green_transparent.png"
+             alt="Floorplan of the technique storyline within the exhibition"
+             class="w-full h-auto object-contain industrial-img">
+        <figcaption class="text-center text-xs font-mono font-bold mt-2 text-ceramic-black bg-ceramic-white border-t-2 border-black pt-1">FIG. 1: GALLERY FLOORPLAN</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial group">
+          <img src="images/item3.png"
+               alt="Blue-and-White Dish with Floral-and-Bird Roundels  (cat. no. 2)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans">
+          <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+            Object 01
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            Reinventing a Traveling Motif
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-l-4 border-ceramic-red pl-2">
+            Object: Gourd-shaped vase with Indian lotus decoration (cat. no. 1)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            The “foreign lotus” blends the Indian lotus with Persian arabesques and entered China via Indian Ocean trade. 
+            During the Jiajing-Wanli period, the opening of Macau and the Manila Galleon route facilitated the large-scale 
+            circulation of such motifs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial md:order-last">
+          <img src="images/item8.png"
+               alt="Gourd-shaped vase with Indian lotus decoration in wucai painted enamels (cat. no. 1)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans md:text-right">
+          <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+             Object 02
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            Material Encounters
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-r-4 border-ceramic-red pr-2">
+            Object: Yangcai Bowl with Four Seasons Flowers (cat. no. 4)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            In the Yongzheng period, European enamel pigments and blanc-de-verre were introduced into the Forbidden City by missionaries. 
+            The Imperial Workshops instructed Jingdezhen to experiment with new porcelain bodies.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial">
+          <img src="images/item5.png"
+               alt="Tea bowl with floral scroll on a black ground in falangcai painted enamels (cat. no. 5)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans">
+           <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+             Object 03
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            A Visual Bilingualism
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-l-4 border-ceramic-red pl-2">
+            Object: Vase with figure, flower and bird decoration (cat. no. 6)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            During the Qianlong reign, Chinese and Western painting entered a phase of deep interaction within the imperial court. 
+            Western artists such as Giuseppe Castiglione introduced linear perspective and light-and-shadow modeling.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial md:order-last">
+          <img src="images/item9.png"
+               alt="Vase with figure, flower and bird decoration in yangcai painted enamels (cat. no. 6)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans md:text-right">
+           <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+             Object 04
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            A Cross-Cultural Lifestyle
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-r-4 border-ceramic-red pr-2">
+            Object: Blue-and-White Snuff Bottle (cat. no. 7)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            Snuff originated in Western medicinal and aristocratic culture, and, after entering China through global trade, 
+            became localized as an elegant object of connoisseurship for literati elites.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial">
+          <img src="images/item10.png"
+               alt="Famille-rose vase with the story of Mulan's return (cat. no. 11)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans">
+           <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+             Object 05
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            Regional Networks
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-l-4 border-ceramic-red pl-2">
+            Object: Lai Nam Thong Covered Jars (cat. no. 8)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            This export porcelain piece was commissioned by the Siamese (modern Thai) court and temples. 
+            While its motifs derive from the ceremonial system of the Thai monarchy, the enamel techniques 
+            were executed by Jingdezhen artisans.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial md:order-last">
+          <img src="images/item13.png"
+               alt="Nine Cranes Dancing (cat. no. 11)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans md:text-right">
+           <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+             Object 06
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            Political Aesthetics
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-r-4 border-ceramic-red pr-2">
+            Object: Porcelain sculpture 'China-Central Asia Friendship'(cat. no. 12)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            During the Cold War, China used art to forge political symbolism and cultural affinities with Central Asian countries. 
+            This sculpture embodies the visual language of socialist internationalism.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-4 border-ceramic-black bg-white p-1 shadow-industrial">
+          <img src="images/item15.jpeg"
+               alt="Nine Cranes Dancing (cat. no. 11)"
+               class="w-full h-full object-cover industrial-img border-2 border-ceramic-black">
+        </figure>
+
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-ceramic-black font-sans">
+           <p class="text-xs font-mono tracking-[0.2em] uppercase text-white bg-ceramic-black px-2 py-1 inline-block">
+             Object 07
+          </p>
+          <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-red uppercase">
+            Contemporary Co-Creation
+          </h2>
+          <p class="text-xs text-ceramic-darkgray font-bold uppercase border-l-4 border-ceramic-red pl-2">
+            Object: GIRINO / IL CANTANTE... (cat. no. 14)
+          </p>
+          <p class="border-t-2 border-ceramic-black pt-4 mt-4">
+            This installation represents a new twenty-first-century paradigm of collaboration between Jingdezhen and the European art world.
+             Unlike the export model of earlier centuries, this work emerges from horizontal, reciprocal creation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="tech-epilogue" class="mt-12 md:mt-16 border-t-4 border-ceramic-black bg-ceramic-lightgray">
+    <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 py-12 md:py-16 text-center">
+      <h2 class="font-display text-3xl md:text-4xl font-bold text-ceramic-black mb-6 uppercase">
+        Cultural Epilogue // Mapping Encounters
+      </h2>
+      <div class="h-1 w-full bg-ceramic-black mb-8"></div>
+      <p class="text-sm md:text-base text-ceramic-darkgray leading-relaxed mb-4 max-w-3xl mx-auto font-sans">
+        The cross-cultural journey of porcelain has never ceased. Whether through material adaptation, visual reinvention, 
+        or contemporary collaboration, porcelain remains an open medium for global exchange and imagination. It records the 
+        movement of civilizations and reminds us that culture is never linear, but continually reshaped through encounter, 
+        absorption, and renewal.
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 pb-8 text-center">
+    <p class="text-xs md:text-sm text-ceramic-black font-mono font-bold uppercase">
+      <a href="collections.html" class="underline hover:text-ceramic-red transition-colors">
+        >>> Click here to see all the collections
+      </a>
+    </p>
+  </div>
+
+</main>
+
+  <footer class="bg-ceramic-black text-ceramic-white py-12 border-t-8 border-ceramic-red">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-8 md:mb-0">
+          <h3 class="text-3xl font-display font-bold mb-2">Porcelain Witness</h3>
+          <p class="text-ceramic-white font-mono uppercase text-xs tracking-widest">Five Centuries of China and the World</p>
+        </div>
+        
+      </div>
+      <div class="border-t border-ceramic-white/20 mt-8 pt-8 text-center text-ceramic-white/50 font-mono text-xs">
+        <p>Authored by UNIBO DHDK. Members: Yuming Lian, Xinyi Guo, Yutong Li</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="artifact-modal" id="artifactModal" aria-hidden="true">
+    <div class="artifact-modal-backdrop"></div>
+    <div class="artifact-modal-content" role="dialog" aria-modal="true">
+      <button class="artifact-modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="artifact-modal-image-wrapper">
+        <img id="artifactModalImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+      const nav = document.getElementById('mainNav');
+      if (window.scrollY > 50) {
+        nav.classList.remove('py-4');
+        nav.classList.add('py-2');
+      } else {
+        nav.classList.add('py-4');
+        nav.classList.remove('py-2');
+      }
+    });
+
+    // 移动端菜单切换
+    document.getElementById('menuBtn').addEventListener('click', function() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // 点击移动端菜单项关闭菜单
+    document.querySelectorAll('#mobileMenu a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+    });
+
+    // 滚动动画
+    function initScrollAnimations() {
+      const animatedElements = document.querySelectorAll('.animate-slide-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { 
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+      animatedElements.forEach(element => observer.observe(element));
+    }
+
+    // 图片加载动画 + layout 面板
+    document.addEventListener('DOMContentLoaded', function() {
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+        img.onload = function() {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+        if (img.complete) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+      });
+      // 本页没有 slider，不调用 initSlider
+      initScrollAnimations();
+
+      const layoutToggle = document.getElementById('layoutToggle');
+      const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+      const layoutPanel = document.getElementById('layoutPanel');
+      const layoutClose = document.getElementById('layoutClose');
+
+      layoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+      });
+      mobileLayoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+      layoutClose.addEventListener('click', function() {
+        layoutPanel.classList.remove('active');
+      });
+    });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const artifactImgs = document.querySelectorAll('img[src^="images/item"]');
+      const modal = document.getElementById('artifactModal');
+      const modalImg = document.getElementById('artifactModalImage');
+      const backdrop = modal ? modal.querySelector('.artifact-modal-backdrop') : null;
+      const closeBtn = modal ? modal.querySelector('.artifact-modal-close') : null;
+
+      if (!artifactImgs.length || !modal || !modalImg) return;
+
+      function openModal(src, alt) {
+        modalImg.src = src;
+        modalImg.alt = alt || '';
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+        modalImg.src = '';
+        document.body.style.overflow = '';
+      }
+
+      artifactImgs.forEach(function (img) {
+        const wrapper = img.parentElement;
+        if (!wrapper) return;
+        wrapper.classList.add('artifact-image-wrapper');
+        const overlay = document.createElement('div');
+        overlay.className = 'artifact-overlay';
+        overlay.textContent = 'INSPECT';
+        wrapper.appendChild(overlay);
+        wrapper.addEventListener('click', function () {
+          openModal(img.getAttribute('src'), img.getAttribute('alt'));
+        });
+      });
+
+      if (backdrop) backdrop.addEventListener('click', closeModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('active')) {
+          closeModal();
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

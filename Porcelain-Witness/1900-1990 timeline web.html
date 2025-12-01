@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Timeline Narrative - 1900-1990 Era Style</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ceramic: {
+                black: '#111111', /* 纯黑 */
+                white: '#E0E0E0', /* 工业灰白 */
+                red: '#B22222',   /* 工业红 */
+                darkgray: '#2F4F4F', /* 深岩灰 */
+                lightgray: '#F5F5F5' /* 浅灰 */
+            },
+          },
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif'], /* 现代无衬线 */
+            display: ['"Righteous"', 'cursive'], /* 几何标题 */
+            serif: ['"Noto Serif SC"', 'serif'],
+          },
+          boxShadow: {
+            'industrial': '6px 6px 0px 0px rgba(17, 17, 17, 1)', /* 硬朗黑阴影 */
+            'industrial-hover': '3px 3px 0px 0px rgba(178, 34, 34, 1)', /* 红色悬停阴影 */
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Roboto:wght@300;400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 工业风粗边框 */
+      .border-industrial {
+        border: 3px solid #111111;
+      }
+      /* 网格背景 */
+      .bg-grid-pattern {
+        background-image: radial-gradient(#111 1px, transparent 1px);
+        background-size: 20px 20px;
+        background-color: #E0E0E0;
+      }
+      /* 图片黑白滤镜 */
+      .industrial-img {
+        filter: grayscale(100%) contrast(110%);
+        transition: filter 0.3s ease;
+      }
+      .industrial-img:hover {
+        filter: grayscale(0%) contrast(100%);
+      }
+      /* 滚动条 */
+      .section-scroll::-webkit-scrollbar { width: 8px; }
+      .section-scroll::-webkit-scrollbar-track { background: #E0E0E0; border-left: 2px solid #111; }
+      .section-scroll::-webkit-scrollbar-thumb { background: #111; }
+
+      /* --- 导航下拉菜单动画 --- */
+      .nav-dropdown {
+          display: none;
+          animation: fadeInDropdown 0.2s ease-in-out;
+      }
+      .group:hover .nav-dropdown {
+          display: block;
+      }
+      @keyframes fadeInDropdown {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      
+      /* 布局按钮样式 (工业风) */
+      .layout-panel {
+        position: fixed; top: 0; right: 0; width: 380px; height: 100vh;
+        background: #111; border-left: 4px solid #B22222; z-index: 9999;
+        padding: 40px 30px; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto; color: #E0E0E0;
+      }
+      .layout-panel.active { transform: translateX(0); }
+      
+      .layout-btn {
+        padding: 12px; border: 2px solid #555; margin-top: 5px; display: block; width: 100%; text-align: center; text-transform: uppercase; font-family: 'Righteous', cursive; transition: all 0.2s; cursor: pointer;
+      }
+      .layout-btn:hover { background: #B22222; color: #fff; border-color: #fff; box-shadow: 4px 4px 0 #fff; }
+    }
+  </style>
+
+  <style>
+    /* vertical timeline */
+    .timeline-column {
+      position: relative;
+    }
+    .timeline-line {
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px; /* 加粗线条 */
+      background: #111; /* 纯黑线条 */
+    }
+    .timeline-step {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .timeline-dot {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #111; /* 粗边框 */
+      background: #E0E0E0;
+      border-radius: 0; /* 方块 */
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+    .timeline-step:hover .timeline-dot {
+      background: #B22222; /* 悬停红 */
+      transform: scale(1.2);
+    }
+    .timeline-step.timeline-active .timeline-dot {
+      background: #111;
+      border-color: #B22222;
+      box-shadow: 4px 4px 0 rgba(178, 34, 34, 0.5); /* 硬阴影 */
+    }
+    .timeline-year-label {
+      position: absolute;
+      left: 160%;
+      white-space: nowrap;
+      font-family: 'Righteous', cursive; /* 工业标题字体 */
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #555;
+      background: #fff;
+      padding: 2px 6px;
+      border: 1px solid #111;
+    }
+    .timeline-step.timeline-active .timeline-year-label {
+      color: #fff;
+      background: #B22222;
+      border-color: #111;
+      box-shadow: 3px 3px 0 #111;
+    }
+
+    /* right column article switch */
+    .section-article {
+      display: none;
+      animation: fadeIn 0.5s steps(5); /* 机械感动画 */
+    }
+    .section-article.active-article {
+      display: block;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateX(10px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 768px) {
+      .timeline-year-label {
+        display: none;
+      }
+    }
+
+    /* floorplan room labels on map (工业化) */
+    .map-room-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      border: 3px solid #111;
+      background: #fff;
+      box-shadow: 6px 6px 0 #111;
+    }
+    .map-room-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: grayscale(100%) contrast(120%); /* 地图黑白 */
+    }
+    .map-room-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0.4rem 0.8rem;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: #fff;
+      color: #111;
+      border: 2px solid #111;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      box-shadow: 3px 3px 0 #555;
+    }
+    .map-room-label:hover {
+      background: #B22222;
+      color: #fff;
+      box-shadow: 2px 2px 0 #111;
+      transform: translate(-50%, -50%) translate(1px, 1px);
+    }
+    .map-room-label.timeline-active {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+      box-shadow: none;
+    }
+
+    .intro-bg {
+      background-color: #F5F5F5; 
+      border-bottom: 4px solid #111;
+    }
+    
+    main p,
+    main li {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+  </style>
+</head>
+
+<body class="bg-ceramic-white text-ceramic-black font-sans scroll-smooth bg-grid-pattern">
+
+  <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-ceramic-white border-b-4 border-ceramic-black shadow-industrial" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+      <a href="layout-1900-1990.html" class="text-2xl font-display tracking-wider text-ceramic-black hover:text-ceramic-red transition-colors uppercase">
+        Porcelain<span class="text-ceramic-red">/</span>Witness
+      </a>
+      
+      <div class="hidden md:flex space-x-8 items-center font-bold text-sm tracking-widest uppercase h-full font-sans">
+        <a href="layout-1900-1990.html" class="hover:text-ceramic-red transition-colors">Home</a>
+        <a href="1900-1990layout collection.html" class="hover:text-ceramic-red transition-colors">Collections</a>
+        
+        <div class="relative group h-full flex items-center cursor-pointer">
+          <span class="hover:text-ceramic-red transition-colors flex items-center gap-1">
+            EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+          </span>
+          <div class="nav-dropdown absolute top-full left-0 w-64 pt-4">
+            <div class="bg-ceramic-black border-2 border-ceramic-white shadow-industrial">
+              <a href="1900-1990 timeline web.html" class="block px-6 py-4 text-sm text-white hover:bg-ceramic-red hover:text-white transition-colors border-b border-ceramic-white/20 font-mono">
+                > Timeline Narrative
+              </a>
+              <a href="1900-1990 technique narrative web.html" class="block px-6 py-4 text-sm text-white hover:bg-ceramic-red hover:text-white transition-colors border-b border-ceramic-white/20 font-mono">
+                > Craft Narrative
+              </a>
+              <a href="1900-1990 culture narrative web.html" class="block px-6 py-4 text-sm text-white hover:bg-ceramic-red hover:text-white transition-colors font-mono">
+                > Culture Narrative
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="1900-1990layout aboutus.html" class="hover:text-ceramic-red transition-colors">About Us</a>
+        <button id="layoutToggle" class="bg-ceramic-black text-white px-3 py-1 text-xs hover:bg-ceramic-red transition-colors font-mono border-2 border-transparent">
+          [1900-1990 ERA]
+        </button>
+      </div>
+      
+      <button class="md:hidden text-ceramic-black text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+    <div class="md:hidden hidden bg-ceramic-white border-b-4 border-ceramic-black absolute w-full z-50" id="mobileMenu">
+      <div class="container mx-auto px-4 py-6 flex flex-col space-y-4 font-bold font-sans uppercase tracking-widest text-ceramic-black">
+        <a href="layout-1900-1990.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">Home</a>
+        <a href="1900-1990layout collection.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">Collections</a>
+        
+        <div class="border-b-2 border-ceramic-black/10 pb-2">
+          <span class="block py-2 text-ceramic-red font-display">Exhibition</span>
+          <div class="flex flex-col pl-6 space-y-3 mt-2 border-l-4 border-ceramic-black">
+            <a href="1900-1990 timeline web.html" class="text-sm normal-case hover:text-ceramic-red font-mono">> Timeline Narrative</a>
+            <a href="1900-1990 technique narrative web.html" class="text-sm normal-case hover:text-ceramic-red font-mono">> Craft Narrative</a>
+            <a href="1900-1990 culture narrative web.html" class="text-sm normal-case hover:text-ceramic-red font-mono">> Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="1900-1990layout aboutus.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">About Us</a>
+        <button id="mobileLayoutToggle" class="py-2 text-left text-ceramic-red font-mono">[ Choose Layout ]</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout-panel" id="layoutPanel">
+    <div class="layout-close text-ceramic-white hover:text-ceramic-red" id="layoutClose">
+      <i class="fa fa-times text-2xl"></i>
+    </div>
+    <h3 class="text-3xl font-display text-ceramic-red mb-6 border-b-2 border-ceramic-white pb-2">SELECT ERA</h3>
+    
+    <div class="space-y-4">
+        <a href="layout-1500-1650.html" class="layout-btn bg-white text-black">1500 ~ 1650 (Ming)</a>
+        <a href="layout-1650-1800.html" class="layout-btn bg-white text-black">1650 ~ 1800 (High Qing)</a>
+        <a href="layout-1800-1900.html" class="layout-btn bg-white text-black">1800 ~ 1900 (Late Qing)</a>
+        <a href="layout-1900-1990.html" class="layout-btn bg-ceramic-red text-white border-white shadow-[4px_4px_0_#fff]">1900 ~ 1990 (Modern)</a>
+        <a href="layout-1990-2035.html" class="layout-btn bg-white text-black">1990 ~ 2035 (Contemporary)</a>
+        <a href="layout-2035-future.html" class="layout-btn bg-white text-black">2035 ~ Future</a>
+    </div>
+  </div>
+
+  <main class="pt-20 md:pt-24 pb-16">
+
+    <section id="exhibition3" class="intro-bg bg-grid-pattern">
+      <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-16 md:py-24 text-center">
+        <p class="text-xs font-mono tracking-[0.3em] uppercase text-ceramic-red mb-4 font-bold bg-white inline-block px-2 py-1 border border-black">
+          Exhibition · Timeline Narrative
+        </p>
+        <h1 class="font-display text-5xl md:text-6xl lg:text-7xl text-ceramic-black mb-6 leading-none uppercase tracking-tighter text-shadow">
+          Porcelain Witness
+        </h1>
+        <div class="h-2 w-32 bg-ceramic-black mx-auto mb-6"></div>
+        <p class="text-xl md:text-2xl text-ceramic-darkgray font-sans font-bold tracking-wide uppercase">
+          Five Centuries of China and the World
+        </p>
+        <p class="mt-6 text-sm md:text-base text-ceramic-black max-w-3xl mx-auto leading-relaxed font-mono bg-white p-4 border-2 border-black shadow-industrial transform rotate-1">
+          // From early Ming voyages to the digital future, this timeline traces how porcelain recorded history in the language of clay, glaze, and pattern. //
+        </p>
+      </div>
+    </section>
+    
+    <section class="">
+      <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-12">
+        <div class="grid md:grid-cols-[minmax(0,2.4fr)_minmax(0,4.6fr)] gap-8 items-stretch">
+
+          <div class="flex gap-4 h-[70vh] md:h-[75vh] lg:h-[80vh]">
+
+            <div class="flex-1 flex items-center justify-center">
+              <div class="map-room-wrapper bg-white">
+                <img src="images/timeline-hex-map.jpg"
+                     alt="Floorplan of the timeline exhibition">
+
+                <button class="map-room-label" data-section-timeline="1" style="top:36%;left:50%;">Room 01</button>
+                <button class="map-room-label" data-section-timeline="2" style="top:43%;left:25%;">Room 02</button>
+                <button class="map-room-label" data-section-timeline="3" style="top:60%;left:32%;">Room 03</button>
+                <button class="map-room-label" data-section-timeline="4" style="top:57%;left:75%;">Room 04</button>
+                <button class="map-room-label" data-section-timeline="5" style="top:50%;left:50%;">Room 05</button>
+              </div>
+            </div>
+
+            <div class="w-16 flex items-stretch justify-center pt-8 pb-8 bg-ceramic-white border-2 border-ceramic-black shadow-industrial">
+              <div class="timeline-column h-full flex flex-col items-center justify-between">
+                <div class="timeline-line"></div>
+
+                <button class="timeline-step timeline-active" data-section-timeline="1">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Ming</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="2">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">High Qing</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="3">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Late Qing</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="4">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Modern</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="5">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Future</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-4 border-ceramic-black bg-ceramic-lightgray shadow-industrial p-6 md:p-8 lg:p-10 flex flex-col h-[70vh] md:h-[75vh] lg:h-[80vh] ml-8 mt-4 relative">
+            <div class="absolute top-2 left-2 w-2 h-2 bg-black rounded-full"></div>
+            <div class="absolute top-2 right-2 w-2 h-2 bg-black rounded-full"></div>
+            <div class="absolute bottom-2 left-2 w-2 h-2 bg-black rounded-full"></div>
+            <div class="absolute bottom-2 right-2 w-2 h-2 bg-black rounded-full"></div>
+
+            <div class="flex items-center gap-3 text-xs tracking-widest uppercase text-ceramic-red mb-6 font-mono font-bold border-b-2 border-ceramic-black pb-2">
+              <span>// Timeline Narrative</span>
+              <span>---</span>
+              <span>18 Objects //</span>
+            </div>
+
+            <div class="section-scroll overflow-y-auto pr-4 text-sm md:text-base leading-relaxed space-y-10 text-ceramic-black font-sans">
+
+              <article class="section-article active-article" data-section-article="1">
+                <h2 class="font-display text-3xl font-bold text-ceramic-black mb-4 uppercase">
+                  Room 01: The Empire's Gaze
+                </h2>
+                <p class="mb-4 border-l-4 border-ceramic-red pl-4">
+                  Between 1405 and 1433, the Yongle Emperor sent Zheng He on seven major voyages across the Indian Ocean. These expeditions combined imperial ambition with curiosity, bringing back new impressions of distant worlds.
+                </p>
+                <p class="mb-4">
+                  By the mid-sixteenth century, global trade transformed. Jingdezhen responded quickly: Blue-and-white porcelain rose to global popularity, absorbing elements of Islamic and European art.
+                </p>
+
+                <h3 class="font-mono font-bold text-lg text-white bg-ceramic-black px-2 inline-block mt-6 mb-2">EXHIBITS:</h3>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm">
+                    <img src="images/item3.png" class="w-full h-full object-cover industrial-img">
+                  </div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm">
+                    <img src="images/item1.png" class="w-full h-full object-cover industrial-img">
+                  </div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm">
+                    <img src="images/item2.png" class="w-full h-full object-cover industrial-img">
+                  </div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="2">
+                <h2 class="font-display text-3xl font-bold text-ceramic-black mb-4 uppercase">
+                  Room 02: The Cosmos of the Court
+                </h2>
+                <p class="mb-4 border-l-4 border-ceramic-red pl-4">
+                  The "High Qing" era (1662-1795) marked the height of absolute monarchy. Imperial kilns became extensions of the Emperor's will, projecting a vision of a universal empire.
+                </p>
+                <p class="mb-4">
+                  Jesuit missionaries introduced European enamelling techniques. Within the palace, these Western skills were deployed to strengthen the image of the ruler of "all under Heaven".
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item4.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item8.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item5.png" class="w-full h-full object-cover industrial-img"></div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="3">
+                <h2 class="font-display text-3xl font-bold text-ceramic-black mb-4 uppercase">
+                  Room 03: A Shift in the Wind
+                </h2>
+                <p class="mb-4 border-l-4 border-ceramic-red pl-4">
+                  The First Opium War shattered isolation. As foreign influence grew, the Qing court's control weakened. A wealthy urban middle class emerged, hungry for new aesthetics.
+                </p>
+                <p class="mb-4">
+                  Porcelain entered middle-class homes. From snuff bottles to Republican narrative vases, ceramics recorded an urban culture defined by mobility and eclectic taste.
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item9.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item10.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item11.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item12.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item6.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item13.png" class="w-full h-full object-cover industrial-img"></div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="4">
+                <h2 class="font-display text-3xl font-bold text-ceramic-black mb-4 uppercase">
+                  Room 04: The World's Echo
+                </h2>
+                <p class="mb-4 border-l-4 border-ceramic-red pl-4">
+                  In 1978, China entered reform. Jingdezhen evolved into a vibrant creative hub. Porcelain became a medium to explore personal narratives and cultural memory.
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item14.JPEG" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item15.jpeg" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item7.jpeg" class="w-full h-full object-cover industrial-img"></div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="5">
+                <h2 class="font-display text-3xl font-bold text-ceramic-black mb-4 uppercase">
+                  Room 05: Prelude to the Future
+                </h2>
+                <p class="mb-4 border-l-4 border-ceramic-red pl-4">
+                  In the era of Web3 and the metaverse, porcelain enters a radical transformation. Forms and symbolic meanings are encoded as verifiable digital assets (NFTs).
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item16.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item17.png" class="w-full h-full object-cover industrial-img"></div>
+                  <div class="aspect-[3/4] border-2 border-ceramic-black bg-white p-1 shadow-sm"><img src="images/item18.png" class="w-full h-full object-cover industrial-img"></div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline-epilogue" class="mt-12 md:mt-16 border-t-4 border-ceramic-black bg-ceramic-white">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-10">
+        <h2 class="font-display text-2xl md:text-3xl font-bold text-ceramic-black mb-3 uppercase">
+          Timeline Epilogue: Memory
+        </h2>
+        <p class="text-sm md:text-base text-ceramic-darkgray leading-relaxed mb-2 font-sans">
+          Walking through the five rooms of this timeline, visitors move from imperial voyages to treaty ports,
+          from imperial workshops to global studios, and finally into digital futures. At each step, porcelain
+          appears not as a passive backdrop, but as an active witness.
+        </p>
+        <p class="text-sm md:text-base text-ceramic-darkgray leading-relaxed font-sans">
+          The timeline is therefore not just a sequence of dates, but a way of asking how objects remember.
+          'Porcelain Witness' invites us to read the surface of each piece as a page in a much longer story.
+        </p>
+      </div>
+    </section>
+
+    <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 pb-4">
+      <p class="text-xs md:text-sm text-ceramic-black text-center font-mono">
+        <a href="1900-1990layout collection.html" class="underline hover:text-ceramic-red">
+          >> VIEW FULL COLLECTION ARCHIVE
+        </a>
+      </p>
+    </div>
+
+  </main>
+
+  <footer class="bg-ceramic-black text-ceramic-white py-12 border-t-8 border-ceramic-red">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-8 md:mb-0">
+          <h3 class="text-3xl font-display font-bold mb-2">Porcelain Witness</h3>
+          <p class="text-ceramic-white font-mono uppercase tracking-widest text-xs">Five Centuries of China and the World</p>
+        </div>
+        
+      </div>
+      <div class="border-t border-ceramic-white/20 mt-8 pt-8 text-center text-ceramic-white/50 font-mono text-xs">
+        <p>Authored by UNIBO DHDK. Members: Yuming Lian, Xinyi Guo, Yutong Li</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+      const nav = document.getElementById('mainNav');
+      if (window.scrollY > 50) {
+        nav.classList.remove('py-4');
+        nav.classList.add('py-2');
+      } else {
+        nav.classList.add('py-4');
+        nav.classList.remove('py-2');
+      }
+    });
+
+    // 移动端菜单切换
+    document.getElementById('menuBtn').addEventListener('click', function() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // 点击移动端菜单项关闭菜单
+    document.querySelectorAll('#mobileMenu a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+    });
+
+    // 滚动动画
+    function initScrollAnimations() {
+      const animatedElements = document.querySelectorAll('.animate-slide-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { 
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+      animatedElements.forEach(element => observer.observe(element));
+    }
+
+    // 图片加载动画 + layout 面板
+    document.addEventListener('DOMContentLoaded', function() {
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+        img.onload = function() {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+        if (img.complete) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+      });
+
+      // 初始化滑块（本页没有 slider，会自动跳过）
+      for (let i = 1; i <= 3; i++) {
+        initSlider(i);
+      }
+
+      initScrollAnimations();
+
+      const layoutToggle = document.getElementById('layoutToggle');
+      const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+      const layoutPanel = document.getElementById('layoutPanel');
+      const layoutClose = document.getElementById('layoutClose');
+
+      layoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+      });
+      mobileLayoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+      layoutClose.addEventListener('click', function() {
+        layoutPanel.classList.remove('active');
+      });
+    });
+
+    // 滑块初始化函数
+    function initSlider(sliderId) {
+      const slidesContainer = document.getElementById(`slider${sliderId}`);
+      if (!slidesContainer) return; 
+      // ... (原有滑块逻辑保留) ...
+    }
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const timelineButtons = document.querySelectorAll('[data-section-timeline]');
+      const articles = document.querySelectorAll('[data-section-article]');
+      const mapLabels = document.querySelectorAll('.map-room-label');
+
+      function setActiveSection(id) {
+        timelineButtons.forEach(btn => {
+          const active = btn.dataset.sectionTimeline === id;
+          btn.classList.toggle('timeline-active', active);
+        });
+        mapLabels.forEach(label => {
+          const active = label.dataset.sectionTimeline === id;
+          label.classList.toggle('timeline-active', active);
+        });
+        articles.forEach(article => {
+          const active = article.dataset.sectionArticle === id;
+          article.classList.toggle('active-article', active);
+        });
+      }
+
+      timelineButtons.forEach(btn => btn.addEventListener('click', () => setActiveSection(btn.dataset.sectionTimeline)));
+      mapLabels.forEach(label => label.addEventListener('click', () => setActiveSection(label.dataset.sectionTimeline)));
+
+      setActiveSection('1');
+    });
+  </script>
+
+</body>
+</html>

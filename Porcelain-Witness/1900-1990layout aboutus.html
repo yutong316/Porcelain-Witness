@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - 1900-1990 Era Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Roboto:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ceramic: {
+                            black: '#111111', /* Deep black */
+                            white: '#E0E0E0', /* Industrial grey-white */
+                            red: '#B22222',   /* Industrial Red */
+                            darkgray: '#2F4F4F', /* Slate */
+                            gold: '#C0A062',  /* Muted Gold */
+                            lightgray: '#F5F5F5' /* Light Grey */
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'], /* Modern Sans */
+                        display: ['"Righteous"', 'cursive'], /* Geometric Display */
+                        serif: ['"Noto Serif SC"', 'serif'],
+                    },
+                    boxShadow: {
+                        'industrial': '6px 6px 0px 0px rgba(17, 17, 17, 1)', /* Hard shadow */
+                        'industrial-hover': '3px 3px 0px 0px rgba(178, 34, 34, 1)', /* Red shadow */
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow-retro {
+                text-shadow: 2px 2px 0px #B22222;
+            }
+            .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; transform: translateY(20px); }
+            @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+            
+            /* Custom Industrial Border */
+            .border-industrial {
+                border: 3px solid #111111;
+            }
+
+            /* Grid Background Pattern */
+            .bg-grid-pattern {
+                background-image: radial-gradient(#111 1px, transparent 1px);
+                background-size: 20px 20px;
+                background-color: #E0E0E0;
+            }
+            
+            /* --- 下拉菜单动画 --- */
+            .nav-dropdown {
+                display: none;
+                animation: fadeInDropdown 0.2s ease-in-out;
+            }
+            .group:hover .nav-dropdown {
+                display: block;
+            }
+            @keyframes fadeInDropdown {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-ceramic-white text-ceramic-black font-sans min-h-screen flex flex-col selection:bg-ceramic-red selection:text-white bg-grid-pattern">
+
+    <nav class="fixed top-0 left-0 w-full z-40 bg-ceramic-white border-b-4 border-ceramic-black shadow-industrial" id="mainNav">
+        <div class="container mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+            <a href="layout-1900-1990.html" class="text-2xl font-display tracking-wider text-ceramic-black hover:text-ceramic-red transition-colors uppercase">
+                Porcelain<span class="text-ceramic-red">/</span>Witness
+            </a>
+            
+            <div class="hidden md:flex space-x-8 items-center font-sans font-bold text-sm tracking-widest uppercase relative h-full">
+                <a href="layout-1900-1990.html" class="hover:text-ceramic-red transition-colors">Home</a>
+                <a href="1900-1990layout collection.html" class="hover:text-ceramic-red transition-colors">Collections</a>
+                
+                <div class="relative group h-full flex items-center cursor-pointer">
+                    <span class="hover:text-ceramic-red transition-colors flex items-center gap-1">
+                        EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+                    </span>
+                    
+                    <div class="nav-dropdown absolute top-full left-0 w-56 pt-4">
+                        <div class="bg-ceramic-white border-4 border-ceramic-black shadow-industrial">
+                            <a href="timeline web.html" class="block px-6 py-3 text-sm text-ceramic-black hover:bg-ceramic-black hover:text-white transition-colors border-b-2 border-ceramic-black/10 font-bold">Timeline Narrative</a>
+                            <a href="technique narrative web.html" class="block px-6 py-3 text-sm text-ceramic-black hover:bg-ceramic-black hover:text-white transition-colors border-b-2 border-ceramic-black/10 font-bold">Craft Narrative</a>
+                            <a href="culture narrative web.html" class="block px-6 py-3 text-sm text-ceramic-black hover:bg-ceramic-black hover:text-white transition-colors font-bold">Culture Narrative</a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="1900-1990layout aboutus.html" class="text-ceramic-red border-b-2 border-ceramic-red pb-1">About Us</a>
+                <span class="bg-ceramic-black text-white px-2 py-1 text-xs font-mono">1900-1990 ERA</span>
+            </div>
+            
+            <button class="md:hidden text-ceramic-black text-2xl" id="menuBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="md:hidden hidden bg-ceramic-white border-b-4 border-ceramic-black absolute w-full z-50" id="mobileMenu">
+            <div class="container mx-auto px-4 py-6 flex flex-col space-y-4 font-bold font-sans uppercase tracking-widest">
+                <a href="layout-1900-1990.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">Home</a>
+                <a href="1900-1990layout collection.html" class="py-2 border-b-2 border-ceramic-black/10 hover:text-ceramic-red">Collections</a>
+                
+                <div class="border-b-2 border-ceramic-black/10 pb-2">
+                    <span class="block py-2 text-ceramic-black">Exhibition</span>
+                    <div class="flex flex-col pl-6 space-y-3 mt-2 border-l-4 border-ceramic-red">
+                        <a href="timeline web.html" class="text-sm text-ceramic-darkgray hover:text-ceramic-red">Timeline Narrative</a>
+                        <a href="technique narrative web.html" class="text-sm text-ceramic-darkgray hover:text-ceramic-red">Craft Narrative</a>
+                        <a href="culture narrative web.html" class="text-sm text-ceramic-darkgray hover:text-ceramic-red">Culture Narrative</a>
+                    </div>
+                </div>
+
+                <a href="1900-1990layout aboutus.html" class="py-2 border-b-2 border-ceramic-black/10 text-ceramic-red">About Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-24 px-6 md:px-12">
+        
+        <div class="max-w-4xl mx-auto text-center mb-20 fade-in-up relative bg-ceramic-lightgray p-12 border-4 border-ceramic-black shadow-industrial transform -rotate-1">
+            <div class="absolute top-2 left-2 w-3 h-3 bg-ceramic-black rounded-full"></div>
+            <div class="absolute top-2 right-2 w-3 h-3 bg-ceramic-black rounded-full"></div>
+            <div class="absolute bottom-2 left-2 w-3 h-3 bg-ceramic-black rounded-full"></div>
+            <div class="absolute bottom-2 right-2 w-3 h-3 bg-ceramic-black rounded-full"></div>
+
+            <h1 class="text-5xl md:text-7xl font-display text-ceramic-black mb-6 uppercase tracking-widest text-shadow-retro">About Project</h1>
+            <div class="h-2 w-32 bg-ceramic-black mx-auto mb-6"></div>
+            <p class="text-ceramic-darkgray font-mono font-bold uppercase tracking-wider">Information Modeling & Web Tech</p>
+        </div>
+
+        <div class="max-w-4xl mx-auto space-y-16 fade-in-up" style="animation-delay: 0.1s;">
+            
+            <section class="bg-white p-8 border-l-8 border-ceramic-red shadow-md">
+                <h2 class="text-lg font-display text-ceramic-red uppercase mb-4 border-b-2 border-ceramic-black inline-block pb-1">Project Background</h2>
+                <p class="text-lg text-ceramic-black leading-relaxed font-light text-justify">
+                    This website was created as the final project for the course 
+                    <strong class="text-ceramic-red font-bold bg-ceramic-white px-1">Information Modeling and Web Technology</strong> (A.Y. 2024/2025), part of the 
+                    Master's Degree Programme in <em>Digital Humanities and Digital Knowledge</em> 
+                    at the University of Bologna.
+                </p>
+                <p class="mt-4 text-ceramic-darkgray leading-relaxed text-justify font-mono text-sm">
+                    // Course taught by Prof. Fabio Vitali // Following MMMM (Multimedia Museum Meta Mirror) Framework //
+                </p>
+            </section>
+
+            <section class="bg-ceramic-black text-ceramic-white p-8 shadow-industrial">
+                <h2 class="text-lg font-display text-ceramic-gold uppercase mb-6 border-b border-ceramic-white/30 pb-2">Exhibition Theme: Porcelain Witness</h2>
+                <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <div class="md:w-1/3 font-display text-6xl text-ceramic-red opacity-80 leading-none">500<br><span class="text-2xl text-white">YEARS</span></div>
+                    <div class="md:w-2/3">
+                        <p class="text-lg leading-relaxed font-light mb-4">
+                            A virtual journey through five centuries of Chinese porcelain. Using eighteen carefully selected objects, the exhibition forms a historical corridor that spans from the Ming dynasty to the present.
+                        </p>
+                        <p class="text-ceramic-white/70 text-sm font-mono">
+                            > Diplomatic Gift > Global Trade Commodity > Artistic Medium > Digital Culture Bridge
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="max-w-6xl mx-auto mt-24 fade-in-up" style="animation-delay: 0.2s;">
+            <div class="flex items-center justify-center mb-12">
+                <div class="h-1 w-full bg-ceramic-black"></div>
+                <h2 class="text-center text-2xl font-display text-ceramic-black uppercase mx-8 whitespace-nowrap bg-ceramic-red text-white px-4 py-1 transform skew-x-[-10deg]">Key Features</h2>
+                <div class="h-1 w-full bg-ceramic-black"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="p-6 border-4 border-ceramic-black bg-white hover:bg-ceramic-lightgray transition-colors group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-ceramic-black text-white w-12 h-12 flex items-center justify-center font-display text-xl">01</div>
+                    <h3 class="text-xl font-bold text-ceramic-black mb-3 uppercase tracking-wide group-hover:text-ceramic-red transition-colors">Narrative-Driven</h3>
+                    <p class="text-ceramic-darkgray text-sm leading-relaxed font-mono">
+                        Three distinct routes: Historical Timeline / Cultural Exchange / Craft Evolution. Switching enables multiple ways of experiencing the collection.
+                    </p>
+                </div>
+
+                <div class="p-6 border-4 border-ceramic-black bg-white hover:bg-ceramic-lightgray transition-colors group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-ceramic-black text-white w-12 h-12 flex items-center justify-center font-display text-xl">02</div>
+                    <h3 class="text-xl font-bold text-ceramic-black mb-3 uppercase tracking-wide group-hover:text-ceramic-red transition-colors">Adaptive Texts</h3>
+                    <p class="text-ceramic-darkgray text-sm leading-relaxed font-mono">
+                        Each route generates its own focus, tone and degree of depth. Content shifts naturally across different storylines.
+                    </p>
+                </div>
+
+                <div class="p-6 border-4 border-ceramic-black bg-white hover:bg-ceramic-lightgray transition-colors group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-ceramic-black text-white w-12 h-12 flex items-center justify-center font-display text-xl">03</div>
+                    <h3 class="text-xl font-bold text-ceramic-black mb-3 uppercase tracking-wide group-hover:text-ceramic-red transition-colors">Visual Themes</h3>
+                    <p class="text-ceramic-darkgray text-sm leading-relaxed font-mono">
+                        Typography, colour palettes and layout structures change with the selected theme, reinforcing the distinct atmosphere.
+                    </p>
+                </div>
+
+                <div class="p-6 border-4 border-ceramic-black bg-white hover:bg-ceramic-lightgray transition-colors group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-ceramic-black text-white w-12 h-12 flex items-center justify-center font-display text-xl">04</div>
+                    <h3 class="text-xl font-bold text-ceramic-black mb-3 uppercase tracking-wide group-hover:text-ceramic-red transition-colors">Spatial Guidance</h3>
+                    <p class="text-ceramic-darkgray text-sm leading-relaxed font-mono">
+                        A fictional but plausible museum floor plan highlights the optimal sequence of galleries, creating coherent movement.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto mt-32 space-y-12 fade-in-up" style="animation-delay: 0.3s;">
+            
+            <section class="text-center border-4 border-ceramic-black p-8 bg-ceramic-white relative">
+                <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-ceramic-black text-white px-6 py-1 font-display text-sm uppercase tracking-widest">Design Team</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-4">
+                    <div class="group hover:-translate-y-1 transition-transform duration-300">
+                        <p class="text-2xl font-display text-ceramic-black mb-1">Yuming Lian</p>
+                        <p class="text-xs text-ceramic-red font-mono bg-ceramic-white inline-block px-2 border border-ceramic-red">yuming.lian@studio.unibo.it</p>
+                    </div>
+                    <div class="group hover:-translate-y-1 transition-transform duration-300">
+                        <p class="text-2xl font-display text-ceramic-black mb-1">Xinyi Guo</p>
+                        <p class="text-xs text-ceramic-red font-mono bg-ceramic-white inline-block px-2 border border-ceramic-red">xinyi.guo@studio.unibo.it</p>
+                    </div>
+                    <div class="group hover:-translate-y-1 transition-transform duration-300">
+                        <p class="text-2xl font-display text-ceramic-black mb-1">Yutong Li</p>
+                        <p class="text-xs text-ceramic-red font-mono bg-ceramic-white inline-block px-2 border border-ceramic-red">yutong.li2@studio.unibo.it</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="text-center">
+                <h2 class="text-sm font-bold text-ceramic-darkgray uppercase mb-2">Technical Implementation</h2>
+                <p class="text-ceramic-black font-mono text-sm bg-ceramic-lightgray inline-block px-4 py-2 border border-ceramic-black">
+                    HTML5 // CSS3 (Tailwind) // Semantic Structure // Responsive Design
+                </p>
+            </section>
+
+            <section class="border-t-4 border-ceramic-black pt-12 text-sm text-ceramic-black leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="bg-ceramic-black text-white inline-block px-2 py-1 mb-4 font-bold uppercase text-xs tracking-wider">Copyright & Acknowledgements</h3>
+                    <p class="text-justify font-light">
+                        This website was developed exclusively for the <em>Information Modeling and Web Technology</em> course as an academic project. 
+                        Its purpose is to explore multiple typographic, visual and structural strategies for designing museum-oriented web interfaces.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="bg-ceramic-black text-white inline-block px-2 py-1 mb-4 font-bold uppercase text-xs tracking-wider">Data Sources</h3>
+                    <ul class="list-none space-y-2 text-xs font-mono text-ceramic-darkgray">
+                        <li class="hover:text-ceramic-red transition-colors">-> National Palace Museum Digital Archive</li>
+                        <li class="hover:text-ceramic-red transition-colors">-> The Palace Museum</li>
+                        <li class="hover:text-ceramic-red transition-colors">-> Jingdezhen China Ceramics Museum</li>
+                        <li class="hover:text-ceramic-red transition-colors">-> SuperRare Digital Art Gallery</li>
+                        <li class="hover:text-ceramic-red transition-colors">-> OpenSea NFT Marketplace</li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="p-4 bg-ceramic-black text-ceramic-white text-xs font-mono text-center border-t border-ceramic-white/20">
+                <strong class="text-ceramic-red block mb-1 uppercase tracking-widest">Disclaimer</strong>
+                The textual and visual materials on this site are organised around three fictional curatorial narratives. 
+                They are selected from academic sources for educational use. All original rights remain with their respective owners.
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="bg-ceramic-black text-ceramic-white py-12 border-t-8 border-ceramic-red">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-3xl font-display mb-2 tracking-widest">PORCELAIN WITNESS</h3>
+            <p class="text-ceramic-gold font-mono text-xs tracking-widest uppercase">Five Centuries of China and the World</p>
+            <div class="mt-8 text-xs text-ceramic-white/40 font-mono uppercase">
+                © 2025 UNIBO DHDK Team // Modern Era Layout
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        if(menuBtn && mobileMenu) {
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+    </script>
+
+</body>
+</html>

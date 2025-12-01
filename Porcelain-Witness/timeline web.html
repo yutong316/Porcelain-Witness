@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Porcelain Witness - Timeline</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#1E3A5F',
+              gold: '#D4AF37'
+            },
+            ceramic: {
+              black: '#1A1A1A',
+              white: '#F8F8F8',
+              blue: '#1E3A5F',
+              gray: '#666666',
+              lightgray: '#E5E5E5'
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif SC"', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 14px 35px rgba(15,23,42,0.14)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome for nav icons -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+  <!-- demo3 的 utility 样式（含导航、layout、动画等） -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      }
+      .exhibition-card {
+        transition: transform 0.5s ease, box-shadow 0.5s ease;
+      }
+      .exhibition-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      }
+      .scroll-smooth {
+        scroll-behavior: smooth;
+      }
+      .artifact-link {
+        color: #1E3A5F;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+      .artifact-link:hover {
+        color: #0F243A;
+      }
+      /* 滑块样式 */
+      .slider-container {
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+      }
+      .slider {
+        display: flex;
+        transition: transform 0.5s ease;
+        height: 100%;
+      }
+      .slide {
+        min-width: 100%;
+        height: 100%;
+      }
+      .slide-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.7);
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      }
+      .slide-arrow:hover {
+        background: rgba(255, 255, 255, 0.9);
+      }
+      .slide-arrow-left {
+        left: 20px;
+      }
+      .slide-arrow-right {
+        right: 20px;
+      }
+      .slide-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ccc;
+        display: inline-block;
+        margin: 0 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .slide-dot.active {
+        background: #1E3A5F;
+        transform: scale(1.2);
+      }
+      /* 内容区块高度同步 */
+      .section-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      /* 滚动动画：默认隐藏 + 左移（动画时长改为1.5s） */
+      .animate-slide-in {
+        opacity: 0;
+        transform: translateX(-50px);
+        transition: opacity 1.5s ease, transform 1.5s ease;
+      }
+      .animate-slide-in.active {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      /* 年代布局选择器样式 */
+      .layout-selector {
+        position: relative;
+        cursor: pointer;
+      }
+      /* 下拉面板样式（弹窗） */
+      .layout-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 380px;
+        height: 100vh;
+        background: rgba(26, 26, 26, 0.98);
+        border-left: 2px solid rgba(255,255,255,0.1);
+        z-index: 9999;
+        padding: 30px 20px;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        overflow-y: auto;
+      }
+      .layout-panel.active {
+        transform: translateX(0);
+      }
+      .layout-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        cursor: pointer;
+      }
+      /* 布局按钮风格化 */
+      .layout-btn {
+        padding: 16px 20px;
+        border-radius: 2px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-weight: 500;
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: left;
+        margin-top: 5px;
+      }
+      .layout-btn-1500 {
+        background: #f0e6d6;
+        color: #2c2418;
+        border: 1px solid #c8b99c;
+        font-family: 'Garamond', serif;
+      }
+      .layout-btn-1500:hover {
+        background: #e6dac6;
+      }
+      .layout-btn-1650 {
+        background: #e8d9c0;
+        color: #231b10;
+        border: 1px solid #b8a586;
+        font-family: 'Garamond', serif;
+      }
+      .layout-btn-1650:hover {
+        background: #decbb0;
+      }
+      .layout-btn-1800 {
+        background: #3a5a40;
+        color: #daded4;
+        border: 1px solid #588157;
+        font-family: 'Brush Script MT', cursive;
+        font-size: 1.2rem;
+      }
+      .layout-btn-1800:hover {
+        background: #2f4b33;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      }
+      .layout-btn-1850 {
+        background: #2d4a33;
+        color: #c9d8c1;
+        border: 1px solid #486d46;
+        font-family: 'Brush Script MT', cursive;
+        font-size: 1.2rem;
+      }
+      .layout-btn-1850:hover {
+        background: #233b28;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      }
+      /* 1990 ~ 2035: 现代极简/工业风 */
+      .layout-btn-1990 {
+        background: #262626;
+        color: #ffffff;
+        border: 1px solid #555;
+        border-left: 4px solid #ffffff;
+        font-family: 'Inter', sans-serif;
+        letter-spacing: 0.05rem;
+        text-transform: uppercase;
+        font-size: 0.95rem;
+      }
+      .layout-btn-1990:hover {
+        background: #333333;
+        border-color: #777;
+        padding-left: 25px;
+      }
+      /* 2035 ~ Future: 赛博朋克/全息未来感 */
+      .layout-btn-2035 {
+        background: linear-gradient(135deg, rgba(20, 20, 30, 0.9), rgba(45, 27, 78, 0.9));
+        color: #e0e0e0;
+        border: 1px solid #8b5cf6;
+        font-family: 'Inter', sans-serif;
+        font-weight: 300;
+        letter-spacing: 0.15rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(139, 92, 246, 0.1);
+      }
+      .layout-btn-2035:hover {
+        background: linear-gradient(135deg, rgba(25, 25, 40, 1), rgba(60, 35, 100, 1));
+        color: #ffffff;
+        border-color: #a78bfa;
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+      }
+      /* 年代选项行布局 */
+      .layout-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+      .layout-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      /* 导航下拉菜单过渡动画 */
+      .nav-dropdown {
+        display: none;
+        animation: fadeIn 0.2s ease-in-out;
+      }
+      .group:hover .nav-dropdown {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- 时间线自己的样式 -->
+  <style>
+    body {
+      background: #ffffff;
+    }
+
+    /* vertical timeline */
+    .timeline-column {
+      position: relative;
+    }
+    .timeline-line {
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      background: linear-gradient(
+        to bottom,
+        rgba(30,58,95,0.1),
+        rgba(30,58,95,0.9),
+        rgba(30,58,95,0.1)
+      );
+    }
+    .timeline-step {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .timeline-step:hover .timeline-dot {
+      transform: scale(1.05);
+    }
+    .timeline-step.timeline-active .timeline-dot {
+      border-color: #1E3A5F;
+      box-shadow: 0 0 0 4px rgba(30,58,95,0.15);
+      background: #1E3A5F;
+    }
+    .timeline-year-label {
+      position: absolute;
+      left: 150%;
+      white-space: nowrap;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #03070e;
+    }
+    .timeline-step.timeline-active .timeline-year-label {
+      color: #02224b;
+    }
+
+    /* right column article switch */
+    .section-article {
+      display: none;
+    }
+    .section-article.active-article {
+      display: block;
+    }
+    .section-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5f5 transparent;
+    }
+    .section-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .section-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .section-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5f5;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 768px) {
+      .timeline-year-label {
+        display: none;
+      }
+    }
+
+    /* floorplan room labels on map */
+    .map-room-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .map-room-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .map-room-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.9);
+      color: #475569;
+      border: 1px solid rgba(148,163,184,0.9);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .map-room-label:hover {
+      background: #1E3A5F;
+      color: #ffffff;
+      border-color: #1E3A5F;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.22);
+    }
+    .map-room-label.timeline-active {
+      background: #1E3A5F;
+      color: #ffffff;
+      border-color: #1E3A5F;
+    }
+    .intro-bg {
+      background-image: url('images/vase-background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .intro-panel {
+      background: rgba(247, 241, 227, 0.5);
+    }
+
+    main p,
+    main li {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+  </style>
+
+  <style>
+    /* 文物图片 hover + 弹窗样式  ai part*/
+    .artifact-image-wrapper {
+      position: relative;
+      cursor: pointer;
+    }
+  
+    .artifact-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+  
+    .artifact-image-wrapper:hover .artifact-overlay {
+      opacity: 1;
+    }
+  
+    .artifact-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+  
+    .artifact-modal.active {
+      display: flex;
+    }
+  
+    .artifact-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+    }
+  
+    .artifact-modal-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 90vh;
+      background: #ffffff;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.5);
+      padding: 0.75rem;
+      z-index: 1;
+    }
+  
+    .artifact-modal-image-wrapper {
+      max-width: 80vw;
+      max-height: 80vh;
+      overflow: hidden;
+    }
+  
+    .artifact-modal-image-wrapper img {
+      display: block;
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+  
+    .artifact-modal-close {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.5rem;
+      font-size: 1.5rem;
+      line-height: 1;
+      background: transparent;
+      border: none;
+      color: #4b5563;
+      cursor: pointer;
+    }
+  
+    .artifact-modal-close:hover {
+      color: #111827;
+    }
+  </style>
+  <style>
+    /* 放大弹窗外框、增加留白 */
+    .artifact-modal-content {
+      max-width: 90vw;     /* 外框更宽一点 */
+      max-height: 90vh;    /* 外框更高一点 */
+      padding: 1.5rem 1.75rem 1.5rem 1.5rem;  /* 增加内边距，让图片周围白边更宽 */
+      border-radius: 0.85rem;
+    }
+  
+    .artifact-modal-image-wrapper {
+      max-width: 82vw;     /* 比外框稍小一点，保证有留白 */
+      max-height: 82vh;
+    }
+  </style>
+  
+</head>
+
+<body class="bg-ceramic-white text-ceramic-black font-sans scroll-smooth">
+
+  <!-- 顶部导航：完全复制 demo3 -->
+  <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-ceramic-black/90 backdrop-blur-sm shadow-lg py-4" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+      <a href="Default layout.html " class="text-2xl font-serif font-bold text-ceramic-white text-shadow">Porcelain Witness</a>
+      
+      <div class="hidden md:flex space-x-8 items-center h-full">
+        <a href="Default layout.html " class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">HOME</a>
+        <a href="collections.html" class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">COLLECTIONS</a>
+        
+        <div class="relative group h-full flex items-center cursor-pointer">
+          <span class="text-ceramic-white hover:text-ceramic-lightgray transition-colors flex items-center gap-1">
+            EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+          </span>
+          <div class="nav-dropdown absolute top-full left-0 w-56 bg-ceramic-black/95 backdrop-blur-md shadow-2xl rounded-sm pt-2 overflow-hidden border-t-2 border-ceramic-white/20">
+            <a href="timeline web.html" class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">Timeline Narrative</a>
+            <a href="technique narrative web.html" class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">Craft Narrative</a>
+            <a href="culture narrative web.html" class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors">Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="Aboutus.html" class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">ABOUT US</a>
+        <button id="layoutToggle" class="text-ceramic-white hover:text-ceramic-lightgray transition-colors flex items-center gap-2">
+          Choose Your Layout <i class="fa fa-chevron-down text-xs"></i>
+        </button>
+      </div>
+      
+      <button class="md:hidden text-ceramic-white text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+    <div class="md:hidden hidden bg-ceramic-black/95 absolute w-full" id="mobileMenu">
+      <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+        <a href="Default layout.html " class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">HOME</a>
+        <a href="collections.html" class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">COLLECTIONS</a>
+        
+        <div class="border-b border-ceramic-gray/30 pb-2">
+          <span class="text-ceramic-white block py-2 font-medium">EXHIBITION</span>
+          <div class="flex flex-col pl-4 space-y-2 mt-1">
+            <a href="timeline web.html" class="text-ceramic-gray text-sm hover:text-ceramic-white">Timeline Narrative</a>
+            <a href="technique narrative web.html" class="text-ceramic-gray text-sm hover:text-ceramic-white">Craft Narrative</a>
+            <a href="culture narrative web.html" class="text-ceramic-gray text-sm hover:text-ceramic-white">Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="Aboutus.html" class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">ABOUT US</a>
+        <button id="mobileLayoutToggle" class="text-ceramic-white py-2 border-b border-ceramic-gray/30 text-left w-full">
+          Choose Your Layout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- layout 选择面板：完全复制 demo3 -->
+  <div class="layout-panel" id="layoutPanel">
+    <div class="layout-close text-ceramic-white hover:text-ceramic-lightgray" id="layoutClose">
+      <i class="fa fa-times text-xl"></i>
+    </div>
+    <h3 class="text-xl font-serif font-bold text-ceramic-white mb-6">Choose your layout</h3>
+    <p class="text-ceramic-lightgray mb-8 text-sm leading-relaxed">
+      Porcelain Witness is a cross-cultural and period-spanning virtual exhibition. To help you immerse in different time periods, we designed several layouts inspired by different eras. Each layout will change the visual style of the exhibition while keeping the content consistent.
+    </p>
+    
+    <div class="layout-row">
+      <div class="layout-item">
+        <h4 class="text-lg font-medium text-ceramic-white mb-4">1500 ~ 1650</h4>
+        <p class="text-ceramic-lightgray text-sm mb-3 flex-grow">
+          Early Ming to late Ming dynasty, featuring classic blue and white porcelain styles.
+        </p>
+        <a href="layout-1500-1650.html" class="layout-btn layout-btn-1500">
+          Select 1500~1650 Style
+        </a>
+      </div>
+      <div class="layout-item">
+        <h4 class="text-lg font-medium text-ceramic-white mb-4">1650 ~ 1800</h4>
+        <p class="text-ceramic-lightgray text-sm mb-3 flex-grow">
+          Late Ming to early Qing dynasty, showcasing the evolution of color techniques.
+        </p>
+        <a href="layout-1650-1800.html" class="layout-btn layout-btn-1650">
+          Select 1650~1800 Style
+        </a>
+      </div>
+    </div>
+    
+    <div class="layout-row">
+      <div class="layout-item">
+        <h4 class="text-lg font-medium text-ceramic-white mb-4">1800 ~ 1900</h4>
+        <p class="text-ceramic-lightgray text-sm mb-3 flex-grow">
+          Early 19th century, blending traditional techniques with emerging Western influences.
+        </p>
+        <a href="layout-1800-1900.html" class="layout-btn layout-btn-1800">
+          Select 1800~1900 Style
+        </a>
+      </div>
+      <div class="layout-item">
+        <h4 class="text-lg font-medium text-ceramic-white mb-4">1900 ~ 1990</h4>
+        <p class="text-ceramic-lightgray text-sm mb-3 flex-grow">
+          Late Qing to early Republic, reflecting societal changes in ceramic art.
+        </p>
+        <a href="layout-1900-1990.html" class="layout-btn layout-btn-1850">
+          Select 1900~1990 Style
+        </a>
+      </div>
+    </div>
+    
+    <div class="layout-row">
+      <div class="layout-item">
+        <h4 class="text-lg font-medium text-ceramic-white mb-4">1990 ~ 2035</h4>
+        <p class="text-ceramic-lightgray text-sm mb-3 flex-grow">
+          Modern era, showing innovation in ceramic art and technology.
+        </p>
+        <a href="layout-1990-2035.html" class="layout-btn layout-btn-1990">
+          Select 1990~2035 Style
+        </a>
+      </div>
+      <div class="layout-item">
+        <h4 class="text-lg font-medium text-ceramic-white mb-4">2035 ~ Future</h4>
+        <p class="text-ceramic-lightgray text-sm mb-3 flex-grow">
+          Envisioning the future of ceramic art with digital technologies.
+        </p>
+        <a href="layout-2035-future.html" class="layout-btn layout-btn-2035">
+          Select 2035~Future Style
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下面开始是你原来的时间线内容 -->
+  <main class="pt-20 md:pt-24 pb-16">
+
+    <!-- 给导航里的 #exhibition3 一个锚点 -->
+    <section id="exhibition3" class="intro-bg">
+      <div class="intro-panel max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-16 md:py-24">
+        <p class="text-xs tracking-[0.28em] uppercase text-gray-500 mb-2">
+          Exhibition · Timeline Narrative
+        </p>
+        <h1 class="font-serif text-2xl md:text-3xl lg:text-4xl font-semibold text-brand-blue mb-3 leading-snug">
+          Porcelain Witness: Five Centuries of China and the World
+        </h1>
+        <p class="text-sm md:text-base text-gray-700 max-w-7xl leading-relaxed">
+          Porcelain is quiet, yet powerful.<br>
+          It is more than an object of admiration; it is a witness to history. This timeline narrative follows five
+          chronological rooms that guide visitors from early Ming voyages
+          and global silver trade, through the imperial splendour of the High Qing, the urban transformations of
+          the late nineteenth century, modern reforms and global exchanges, and finally towards digital futures
+          where porcelain extends into the virtual realm.
+        </p>
+      </div>
+    </section>
+    
+    <!-- main layout: map + vertical timeline + text -->
+    <section class="bg-white">
+      <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6">
+        <div class="grid md:grid-cols-[minmax(0,2.4fr)_minmax(0,4.6fr)] gap-4 lg:gap-6 items-stretch">
+
+          <!-- left: map + vertical timeline -->
+          <div class="flex gap-4 h-[70vh] md:h-[75vh] lg:h-[78vh]">
+
+            <!-- map -->
+            <div class="flex-1 flex items-center justify-center">
+              <div class="map-room-wrapper">
+                <img src="images/timeline-hex-map.jpg"
+                     alt="Floorplan of the timeline exhibition with five rooms">
+
+                <!-- room labels -->
+                <button class="map-room-label"
+                        data-section-timeline="1"
+                        style="top:36%;left:50%;">Room 1</button>
+
+                <button class="map-room-label"
+                        data-section-timeline="2"
+                        style="top:43%;left:25%;">Room 2</button>
+
+                <button class="map-room-label"
+                        data-section-timeline="3"
+                        style="top:60%;left:32%;">Room 3</button>
+
+                <button class="map-room-label"
+                        data-section-timeline="4"
+                        style="top:57%;left:75%;">Room 4</button>
+
+                <button class="map-room-label"
+                        data-section-timeline="5"
+                        style="top:50%;left:50%;">Room 5</button>
+              </div>
+            </div>
+
+            <!-- vertical timeline -->
+            <div class="w-8 md:w-10 flex items-stretch justify-center">
+              <div class="timeline-column h-full flex flex-col items-center">
+                <div class="timeline-line"></div>
+
+                <button class="timeline-step timeline-active" data-section-timeline="1" aria-label="Room 1">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">MING 1500-1650</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="2" aria-label="Room 2">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">HIGH QING 1650-1800</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="3" aria-label="Room 3">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">LATE QING 1800-1990s</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="4" aria-label="Room 4">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">MODERN 1900s</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="5" aria-label="Room 5">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">FUTURE 2035+</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- right: text + images（保持原样） -->
+          <div class="rounded-2xl border border-gray-200 bg-white shadow-soft 
+                      p-4 md:p-5 lg:p-6 flex flex-col 
+                      h-[70vh] md:h-[75vh] lg:h-[78vh] 
+                      ml-15 md:ml-14 lg:ml-40
+                      mt-6 md:mt-10">
+            <div class="flex flex-wrap items-center gap-2 text-[0.7rem] tracking-[0.18em] uppercase text-gray-500 mb-3">
+              <span class="px-2 py-0.5 rounded-full border border-gray-300">
+                Timeline Storyline
+              </span>
+              <span class="px-2 py-0.5 rounded-full border border-gray-300">
+                5 Rooms · 18 Objects
+              </span>
+            </div>
+
+            <div class="mt-1 section-scroll overflow-y-auto pr-1 text-sm md:text-[0.95rem] leading-relaxed space-y-8">
+
+              <!-- ROOM 1 -->
+              <article class="section-article active-article" data-section-article="1">
+                <h2 class="font-serif text-xl md:text-2xl font-semibold text-brand-blue mb-1">
+                  Room 1 · The Empire's Gaze: Tribute, Export, and the Age of Silver (Ming)
+                </h2>
+
+                <p class="mb-2">
+                  Between 1405 and 1433, the Yongle Emperor sent Zheng He on seven major voyages across the Indian Ocean,
+                  reaching as far as the East African coast. These unprecedented expeditions combined imperial ambition with
+                  curiosity about distant worlds. They brought back new impressions of foreign places, objects, and people,
+                  and they strengthened a tribute system in which the Ming court imagined itself at the centre of a vast
+                  geopolitical map.
+                </p>
+                <p class="mb-2">
+                  By the mid-sixteenth century, global trade was rapidly transforming. The Portuguese gained permission to
+                  settle in Macau in 1557, and in 1565 the Manila Galleon route connected Asia with the Americas. A massive
+                  flow of American silver began pouring into China. Jingdezhen, the imperial centre of porcelain production,
+                  responded quickly to this shifting world. Blue-and-white porcelain rose to global popularity. Its cobalt
+                  pigment was imported from Persia, its motifs absorbed elements of Islamic and European art, and its buyers
+                  included Iberian empires who paid for Chinese goods with silver extracted from the Americas.
+                </p>
+                <p class="mb-3">
+                  From the early fifteenth-century voyages to the booming trans-oceanic trade that followed, porcelain did
+                  not remain in the background. It travelled on the very ships that reshaped the world, and it recorded early
+                  globalization in the language of clay, glaze, and pattern.
+                </p>
+
+                <h3 class="font-semibold text-sm md:text-base text-gray-800 mt-3 mb-1">
+                  Object Highlights
+                </h3>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>Wucai gourd vase with “exotic” lotus.</strong>
+                    Its scrolling “foreign” lotus motif reflects how the Ming court, after Zheng He’s voyages, recast
+                    distant regions into a decorative vocabulary that was both imperial and imaginative.
+                  </li>
+                  <li>
+                    <strong>Blue-and-white dish with reserved medallions.</strong>
+                    Developed for overseas markets, the framed medallions combine Chinese painting traditions with Islamic
+                    and European layout preferences, making the plate a meeting point of several visual worlds.
+                  </li>
+                  <li>
+                    <strong>Doucai bowl with “bringing treasures” motif.</strong>
+                    Produced in an age of abundant silver, this bowl celebrates the accumulation of wealth and auspicious
+                    objects, echoing the prosperity that maritime trade brought to the Ming economy.
+                  </li>
+                </ul>
+
+                <div class="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item3.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item1.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item2.png" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </article>
+
+              <!-- ROOM 2 -->
+              <article class="section-article" data-section-article="2">
+                <h2 class="font-serif text-xl md:text-2xl font-semibold text-brand-blue mb-1">
+                  Room 2 · The Cosmos of the Court: Absolute Monarchy and the West (High Qing)
+                </h2>
+
+                <p class="mb-2">
+                  Between 1662, when the Kangxi Emperor assumed personal rule, and 1795, when the Qianlong Emperor abdicated,
+                  the Qing court entered a period often described as the “High Qing”. Spanning more than 130 years, it marked
+                  the height of China's absolute monarchy. During this era, the imperial kilns at Jingdezhen became extensions
+                  of imperial will. Through porcelain, the emperors expressed personal taste, affirmed political order, and
+                  projected a vision of a universal empire.
+                </p>
+                <p class="mb-3">
+                  At the same time, “Western Learning Coming East”, initiated by Matteo Ricci's arrival in 1582, reached a
+                  new climax. Jesuit missionaries such as Schall von Bell and Verbiest entered the Qing court as astronomers,
+                  craftsmen, and cultural intermediaries. They introduced European painting, enamelling techniques, and
+                  scientific knowledge. Within the palace, these skills were carefully filtered and absorbed. Western
+                  techniques served not as a threat, but as tools deployed by the throne to strengthen the emperor’s image
+                  as the ruler of “all under Heaven”.
+                </p>
+
+                <h3 class="font-semibold text-sm md:text-base text-gray-800 mt-3 mb-1">
+                  Object Highlights
+                </h3>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>Falangcai tea bowl on black ground.</strong>
+                    The enamel pigments and painting method came from Europe via the Jesuits. Used only for imperial
+                    commissions, falangcai ceramics turned new technology into an exclusive privilege of the emperor.
+                  </li>
+                  <li>
+                    <strong>Yangcai ruby-ground flower bowl.</strong>
+                    Marked as an imperial commission of the Yongzheng Emperor, it reflects not market taste but the ruler’s
+                    highly controlled aesthetic, where every detail becomes a micro-stage for imperial perfectionism.
+                  </li>
+                  <li>
+                    <strong>Yangcai vase with figures and birds.</strong>
+                    Combining Chinese poetry, calligraphy, and painting with Western perspective, this vase embodies the
+                    High Qing dream of an empire that visually “contains” the four corners of the world.
+                  </li>
+                </ul>
+
+                <div class="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item4.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item8.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item5.png" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </article>
+
+              <!-- ROOM 3 -->
+              <article class="section-article" data-section-article="3">
+                <h2 class="font-serif text-xl md:text-2xl font-semibold text-brand-blue mb-1">
+                  Room 3 · A Shift in the Wind: The Twilight of Empire and the Rise of Civic Culture (Late Qing)
+                </h2>
+
+                <p class="mb-2">
+                  The First Opium War (1840-1842) and the Treaty of Nanjing forced China into a modern global order.
+                  The opening of the five treaty ports—Guangzhou, Xiamen, Fuzhou, Ningbo, and Shanghai—shattered the empire's
+                  long-standing isolation and drew China into a system dominated by Western powers. As foreign influence grew,
+                  the Qing court's control over cultural production rapidly weakened.
+                </p>
+                <p class="mb-2">
+                  At the same time, coastal trade expanded, cities flourished, and the Self-Strengthening Movement
+                  (1860s-1890s) stimulated new forms of craftsmanship. A wealthy urban middle class emerged, hungry for new
+                  objects, images, and materials. Traditional crafts became hybrid and diverse: still rooted in long-standing
+                  techniques, yet increasingly shaped by foreign markets and urban tastes.
+                </p>
+                <p class="mb-3">
+                  Within this shifting cultural landscape, porcelain changed its role. It no longer belonged mainly to the court
+                  and ritual, but entered middle-class homes as part of everyday aesthetics. Late Qing ceramics show an
+                  unprecedented freedom in imagery, form, and colour. From snuff bottles and export jars to flambé glazes and
+                  Republican narrative vases, they record an urban culture defined by mobility, commerce, and eclectic taste.
+                </p>
+
+                <h3 class="font-semibold text-sm md:text-base text-gray-800 mt-3 mb-1">
+                  Object Highlights
+                </h3>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>Blue-and-white snuff bottle with landscape.</strong>
+                    A miniature world of mountains and rivers held in one hand, echoing the desire for an inner refuge for
+                    merchants and literati living through political and economic turbulence.
+                  </li>
+                  <li>
+                    <strong>Bencharong export jar for the Thai court.</strong>
+                    Produced to royal order for Siam, it visualises a dense trade network that tied Chinese workshops to
+                    Southeast Asian courts, where porcelain served diplomatic, ritual, and everyday functions.
+                  </li>
+                  <li>
+                    <strong>Famille rose lotus planter.</strong>
+                    Responding to the rise of urban gardening and domestic display, this planter brings naturalistic flowers
+                    into courtyard homes and townhouses, turning nature into a designed, movable scene.
+                  </li>
+                  <li>
+                    <strong>Flambé-glazed square vase.</strong>
+                    Reviving the aesthetics of kiln accidents, this work foregrounds experimental glazes and celebrates
+                    individuality at a time when established orders—political and artistic—were breaking apart.
+                  </li>
+                  <li>
+                    <strong>Wang Dafan “Mulan Returns Home” vase.</strong>
+                    In the Republic period, porcelain painting became a platform for literati-style narratives. Wang Dafan's
+                    work stages traditional stories on modern porcelain, connecting classical themes to urban audiences.
+                  </li>
+                  <li>
+                    <strong>“Central Asian Friendship” porcelain sculpture.</strong>
+                    During the socialist period, porcelain entered the realm of political imagery. Figures and gestures
+                    materialise international friendship as a staged, reproducible visual script.
+                  </li>
+                </ul>
+
+                <div class="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item9.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item10.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item11.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item12.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item6.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item13.png" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </article>
+
+              <!-- ROOM 4 -->
+              <article class="section-article" data-section-article="4">
+                <h2 class="font-serif text-xl md:text-2xl font-semibold text-brand-blue mb-1">
+                  Room 4 · The World's Echo: Opening, Reform, and the Search for Identity (Modern)
+                </h2>
+
+                <p class="mb-2">
+                  In December 1978, China entered a new era of reform and opening. Jingdezhen, which had followed a centrally
+                  planned production system throughout the 1950s-1970s, began to transform. As market reforms deepened in the
+                  1990s and China joined the World Trade Organization in 2001, the city evolved into a vibrant creative hub
+                  that attracted artists, designers, and craftspeople from across the globe.
+                </p>
+                <p class="mb-3">
+                  At the same time, Chinese artists moving onto the international stage reflected more deeply on their cultural
+                  identity. Porcelain, sharing its English name with “China”, became a natural medium through which they explored
+                  personal narratives, cultural memory, and global dialogue. Modern and contemporary ceramic art thus embodies a
+                  dual impulse: it marks China's renewed engagement with the world, and it expresses a growing confidence in
+                  cultural heritage.
+                </p>
+
+                <h3 class="font-semibold text-sm md:text-base text-gray-800 mt-3 mb-1">
+                  Object Highlights
+                </h3>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>Felicity Aylieff, “Chinese Ladders”.</strong>
+                    Monumental porcelain sculptures produced in Jingdezhen, these works show how international artists now
+                    collaborate with local craftsmen as partners rather than commission clients or colonial buyers.
+                  </li>
+                  <li>
+                    <strong>ELICA Studio, narrative ceramic series.</strong>
+                    Blending European narrative traditions with Jingdezhen techniques, these pieces demonstrate how global
+                    storytelling can be inscribed into Chinese clay without erasing local knowledge.
+                  </li>
+                  <li>
+                    <strong>Ma Jun, “Nine Cranes” thin-bodied bowl.</strong>
+                    Pushing technical limits of thinness and scale, the piece is both a technical feat and a statement of
+                    cultural confidence: classical motifs are not abandoned, but re-examined in a contemporary language.
+                  </li>
+                </ul>
+
+                <div class="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item14.JPEG" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item15.jpeg" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item7.jpeg" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </article>
+
+              <!-- ROOM 5 -->
+              <article class="section-article" data-section-article="5">
+                <h2 class="font-serif text-xl md:text-2xl font-semibold text-brand-blue mb-1">
+                  Room 5 · Prelude to the Future: The Digital Wave and the Virtual Continuation of Civilization
+                </h2>
+
+                <p class="mb-2">
+                  Today we stand at the threshold of a new era marked by the rise of the “metaverse” and the rapid spread
+                  of Web3 technologies. The global pandemic of 2020 accelerated the shift towards digital life, pushing
+                  many aspects of social, economic, and cultural experience online. In this context, blockchain and
+                  non-fungible tokens (NFTs) have emerged as new frontiers for art, collecting, and cultural memory.
+                </p>
+                <p class="mb-2">
+                  Porcelain, a craft with more than three thousand years of history, is now entering one of its most radical
+                  transformations. Forms, glazes, textures, and symbolic meanings can all be encoded, registered on-chain,
+                  and circulated as verifiable digital assets. Objects can exist simultaneously as physical works in the
+                  studio and as unique tokens in a global network.
+                </p>
+                <p class="mb-3">
+                  In this digital wave, porcelain begins to move beyond the boundaries of material heritage. Clay and fire
+                  are not replaced, but extended. The medium becomes a test ground for thinking about how civilizations might
+                  remember, preserve, and reinvent themselves in virtual space.
+                </p>
+
+                <h3 class="font-semibold text-sm md:text-base text-gray-800 mt-3 mb-1">
+                  Object Highlights
+                </h3>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>Wang Weiping, “March”, physical NFT ceramic.</strong>
+                    By embedding an NFC chip inside the ceramic body and linking it to an NFT, this work addresses questions
+                    of authenticity, provenance, and circulation in a global art market increasingly shaped by digital tools.
+                  </li>
+                  <li>
+                    <strong>“Hermès” NFT animation.</strong>
+                    Documenting the short, intense raku firing process as moving image, this piece turns a fleeting moment
+                    of flame and smoke into a shareable, collectible digital asset.
+                  </li>
+                  <li>
+                    <strong>“Weapons of Choice” NFT series.</strong>
+                    Detaching porcelain from its traditional function, these digital “weapons” use simulated glaze and clay
+                    textures to provoke reflection on conflict, consumption, and fantasy in virtual worlds.
+                  </li>
+                </ul>
+
+                <div class="mt-4 grid grid-cols-3 gap-2 md:gap-3">
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item16.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item17.png" class="w-full h-full object-cover">
+                  </div>
+                  <div class="aspect-[4/3] rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center text-[0.7rem] text-gray-500">
+                    <img src="images/item18.png" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- EPILOGUE -->
+    <section id="timeline-epilogue" class="mt-12 md:mt-16 border-t border-gray-200 bg-white">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-10">
+        <h2 class="font-serif text-xl md:text-2xl font-semibold text-brand-blue mb-3">
+          Timeline Epilogue · What Does Porcelain Remember?
+        </h2>
+        <p class="text-sm md:text-base text-gray-700 leading-relaxed mb-2">
+          Walking through the five rooms of this timeline, visitors move from imperial voyages to treaty ports,
+          from imperial workshops to global studios, and finally into digital futures. At each step, porcelain
+          appears not as a passive backdrop, but as an active witness: it carries pigments from Persia, motifs
+          from Europe, trade routes across oceans, and political slogans of the twentieth century. It also carries
+          the hands of countless anonymous craftsmen whose skills made these histories visible.
+        </p>
+        <p class="text-sm md:text-base text-gray-700 leading-relaxed mb-2">
+          The timeline is therefore not just a sequence of dates, but a way of asking how objects remember.
+          Porcelain records the shifting balance between court and city, between empire and market, between
+          local traditions and global connections. It shows how technologies are adopted, adapted, and sometimes
+          resisted. It reveals how images travel faster than people, and how meanings change as objects move
+          from one context to another.
+        </p>
+        <p class="text-sm md:text-base text-gray-700 leading-relaxed">
+          'Porcelain Witness' invites us to read the surface of each piece as a page in a much longer story.
+          In the twenty-first century, as new digital layers are added to this history, the question is no longer
+          whether porcelain belongs to the past or the future, but how its material and virtual lives can be
+          held together in a shared imagination of world history.
+        </p>
+      </div>
+    </section>
+
+    <!-- Link to all collections -->
+    <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 pb-4">
+      <p class="text-xs md:text-sm text-gray-500 text-center">
+        <a href="collections.html" class="underline hover:text-brand-blue">
+          click here to see all the collections
+        </a>
+      </p>
+    </div>
+
+  </main>
+
+  <!-- 页尾：背景改成黑色 -->
+  <footer class="bg-black text-ceramic-white py-12">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-8 md:mb-0">
+          <h3 class="text-2xl font-serif font-bold mb-2">Porcelain Witness</h3>
+          <p class="text-ceramic-gray">Five Centuries of China and the World</p>
+        </div>
+        
+      </div>
+      <div class="border-t border-ceramic-gray/30 mt-8 pt-8 text-center text-ceramic-gray">
+        <p>Authored by UNIBO DHDK. Members: Yuming Lian, Xinyi Guo, Yutong Li</p>
+      </div>
+    </div>
+  </footer>
+  <!--ai part -->
+  <div class="artifact-modal" id="artifactModal" aria-hidden="true">
+    <div class="artifact-modal-backdrop"></div>
+    <div class="artifact-modal-content" role="dialog" aria-modal="true">
+      <button class="artifact-modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="artifact-modal-image-wrapper">
+        <img id="artifactModalImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- 时间线切换脚本（原来的） -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const timelineButtons = document.querySelectorAll('[data-section-timeline]');
+      const articles = document.querySelectorAll('[data-section-article]');
+      const mapLabels = document.querySelectorAll('.map-room-label');
+
+      function setActiveSection(id) {
+        timelineButtons.forEach(btn => {
+          const active = btn.dataset.sectionTimeline === id;
+          btn.classList.toggle('timeline-active', active);
+        });
+        mapLabels.forEach(label => {
+          const active = label.dataset.sectionTimeline === id;
+          label.classList.toggle('timeline-active', active);
+        });
+        articles.forEach(article => {
+          const active = article.dataset.sectionArticle === id;
+          article.classList.toggle('active-article', active);
+        });
+      }
+
+      timelineButtons.forEach(btn => {
+        btn.addEventListener('click', () => setActiveSection(btn.dataset.sectionTimeline));
+      });
+
+      mapLabels.forEach(label => {
+        label.addEventListener('click', () => setActiveSection(label.dataset.sectionTimeline));
+      });
+
+      // 默认显示 Room 1
+      setActiveSection('1');
+    });
+  </script>
+
+  <!-- demo3 的导航 / layout / 动画 / 滑块脚本（原样复制） -->
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+  const nav = document.getElementById('mainNav');
+  if (window.scrollY > 50) {
+    // 往下滚时变矮
+    nav.classList.remove('py-4');
+    nav.classList.add('py-2');
+  } else {
+    // 回到顶部时变高
+    nav.classList.add('py-4');
+    nav.classList.remove('py-2');
+  }
+});
+
+
+    // 移动端菜单切换
+    document.getElementById('menuBtn').addEventListener('click', function() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // 点击移动端菜单项关闭菜单
+    document.querySelectorAll('#mobileMenu a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+    });
+
+    // 滚动动画：监听元素进入/离开视图（支持反复触发）
+    function initScrollAnimations() {
+      const animatedElements = document.querySelectorAll('.animate-slide-in');
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { 
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+
+      animatedElements.forEach(element => {
+        observer.observe(element);
+      });
+    }
+
+    // 图片加载动画 + 滑块初始化 + 滚动动画 + layout 面板
+    document.addEventListener('DOMContentLoaded', function() {
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+        img.onload = function() {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+        if (img.complete) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+      });
+
+      // 初始化滑块（本页没有 slider，会自动跳过）
+      for (let i = 1; i <= 3; i++) {
+        initSlider(i);
+      }
+
+      // 初始化滚动动画
+      initScrollAnimations();
+
+      // 年代布局面板切换逻辑
+      const layoutToggle = document.getElementById('layoutToggle');
+      const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+      const layoutPanel = document.getElementById('layoutPanel');
+      const layoutClose = document.getElementById('layoutClose');
+
+      layoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+      });
+      mobileLayoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+      layoutClose.addEventListener('click', function() {
+        layoutPanel.classList.remove('active');
+      });
+    });
+
+    // 滑块初始化函数（如果页面没有对应 id，会直接 return，不报错）
+    function initSlider(sliderId) {
+      const slidesContainer = document.getElementById(`slider${sliderId}`);
+      if (!slidesContainer) return; 
+      const slides = slidesContainer.querySelectorAll('.slide');
+      const descriptions = document.querySelectorAll(`#craft${sliderId}Descriptions .craft-description`);
+      const dots = document.querySelectorAll(`.slide-dot[data-slider="${sliderId}"]`);
+      const prevBtn = document.querySelector(`.slide-arrow-left[data-slider="${sliderId}"]`);
+      const nextBtn = document.querySelector(`.slide-arrow-right[data-slider="${sliderId}"]`);
+      let currentIndex = 0;
+      const totalSlides = slides.length;
+      let slideInterval;
+
+      function updateSlide(index) {
+        descriptions.forEach((desc, i) => {
+          if (i === index) {
+            desc.classList.remove('hidden');
+            desc.classList.add('active');
+          } else {
+            desc.classList.add('hidden');
+            desc.classList.remove('active');
+          }
+        });
+        slidesContainer.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((dot, i) => {
+          if (i === index) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+        currentIndex = index;
+      }
+
+      nextBtn.addEventListener('click', () => {
+        let newIndex = currentIndex + 1;
+        if (newIndex >= totalSlides) newIndex = 0;
+        updateSlide(newIndex);
+      });
+
+      prevBtn.addEventListener('click', () => {
+        let newIndex = currentIndex - 1;
+        if (newIndex < 0) newIndex = totalSlides - 1;
+        updateSlide(newIndex);
+      });
+
+      dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          const index = parseInt(dot.dataset.index);
+          updateSlide(index);
+        });
+      });
+
+      let touchStartX = 0;
+      let touchEndX = 0;
+      slidesContainer.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, false);
+      slidesContainer.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const swipeThreshold = 50;
+        if (touchEndX - touchStartX > swipeThreshold) prevBtn.click();
+        else if (touchStartX - touchEndX > swipeThreshold) nextBtn.click();
+      }, false);
+
+      function startAutoPlay() {
+        slideInterval = setInterval(() => {
+          nextBtn.click();
+        }, 5000);
+      }
+      startAutoPlay();
+
+      slidesContainer.addEventListener('mouseenter', () => {
+        clearInterval(slideInterval);
+      });
+      slidesContainer.addEventListener('mouseleave', () => {
+        startAutoPlay();
+      });
+    }
+  </script>
+
+    <!-- 文物图片 hover + 弹窗脚本（新加）  ai part-->
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // 选中 18 张文物图片（src 以 images/item 开头）
+        const artifactImgs = document.querySelectorAll('img[src^="images/item"]');
+        const modal = document.getElementById('artifactModal');
+        const modalImg = document.getElementById('artifactModalImage');
+        const backdrop = modal ? modal.querySelector('.artifact-modal-backdrop') : null;
+        const closeBtn = modal ? modal.querySelector('.artifact-modal-close') : null;
+  
+        if (!artifactImgs.length || !modal || !modalImg) return;
+  
+        function openModal(src, alt) {
+          modalImg.src = src;
+          modalImg.alt = alt || '';
+          modal.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        }
+  
+        function closeModal() {
+          modal.classList.remove('active');
+          modalImg.src = '';
+          document.body.style.overflow = '';
+        }
+  
+        // 给每一张文物图片外层容器加 overlay 和点击事件
+        artifactImgs.forEach(function (img) {
+          const wrapper = img.parentElement;
+          if (!wrapper) return;
+  
+          // 只通过 JS 添加 class，不改你原本的 HTML
+          wrapper.classList.add('artifact-image-wrapper');
+  
+          const overlay = document.createElement('div');
+          overlay.className = 'artifact-overlay';
+          overlay.textContent = 'see more';
+          wrapper.appendChild(overlay);
+  
+          // 点击整块图片区域，打开弹窗
+          wrapper.addEventListener('click', function () {
+            openModal(img.getAttribute('src'), img.getAttribute('alt'));
+          });
+        });
+  
+        // 关闭弹窗：点击背景、点击叉号、按 ESC
+        if (backdrop) {
+          backdrop.addEventListener('click', closeModal);
+        }
+        if (closeBtn) {
+          closeBtn.addEventListener('click', closeModal);
+        }
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+          }
+        });
+      });
+    </script>
+  
+
+</body>
+</html>

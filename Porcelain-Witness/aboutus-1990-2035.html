@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us · Porcelain Witness · 1990–2035 Layout</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Anton&family=VT323&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" />
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+
+      /* Background grid */
+      body {
+        background-color: #000;
+        background-image:
+          linear-gradient(transparent 91%, rgba(0,255,204,0.08) 92%),
+          linear-gradient(90deg, transparent 91%, rgba(0,255,204,0.06) 92%);
+        background-size: 100% 22px, 22px 100%;
+        background-attachment: fixed;
+        color: #e5ffe5;
+        font-family: "Courier New", ui-monospace, monospace;
+      }
+
+      /* Neon glitch logo */
+      .y2k-logo {
+        font-family: Impact, "Anton", system-ui, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: clamp(2.0rem, 3.4vw, 2.6rem);
+        background: linear-gradient(120deg, #00e5ff, #ff00ff, #00ff99);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow:
+          0 0 6px rgba(0, 229, 255, 0.9),
+          0 0 14px rgba(255, 0, 255, 0.9);
+        position: relative;
+      }
+      .y2k-logo::before,
+      .y2k-logo::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        mix-blend-mode: screen;
+        opacity: 0.75;
+      }
+      .y2k-logo::before {
+        color: #00e5ff;
+        transform: translateX(-2px);
+      }
+      .y2k-logo::after {
+        color: #ff00ff;
+        transform: translateX(2px);
+        animation: y2k-glitch 2.2s infinite steps(2, end);
+      }
+      @keyframes y2k-glitch {
+        0%, 80%, 100% { clip-path: inset(0 0 0 0); }
+        10% { clip-path: inset(0 0 70% 0); }
+        20% { clip-path: inset(60% 0 0 0); }
+        30% { clip-path: inset(10% 0 40% 0); }
+      }
+
+      /* Nav */
+      #mainNav {
+        background: rgba(0,0,0,0.92);
+        border-bottom: 2px solid #00ffcc;
+      }
+      #mainNav.scrolled {
+        box-shadow: 0 0 22px rgba(0,255,204,0.5);
+      }
+
+      /* Dropdown */
+      .nav-dropdown { display:none; }
+      .group:hover .nav-dropdown { display:block; }
+
+      /* Win95 window */
+      .win95-window {
+        background: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        box-shadow: 4px 4px 0 #000;
+      }
+      .win95-titlebar {
+        background: linear-gradient(90deg,#000080,#1084d0);
+        color: #fff;
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .win95-controls span {
+        width: 18px;
+        height: 18px;
+        display: inline-block;
+        border: 1px solid #fff;
+        text-align: center;
+        background:#c0c0c0;
+        margin-left: 2px;
+        font-weight:bold;
+        line-height: 16px;
+      }
+
+      /* Layout panel */
+      .layout-panel {
+        position: fixed;
+        top:0;
+        right:0;
+        width:360px;
+        height:100vh;
+        background:rgba(0,0,0,0.96);
+        border-left:2px solid #00ffcc;
+        transform:translateX(100%);
+        transition:.35s;
+        z-index:9999;
+        padding:28px 20px;
+        overflow-y:auto;
+      }
+      .layout-panel.active { transform:translateX(0); }
+
+      .layout-btn {
+        border:1px solid #00ffcc;
+        color:#00ffcc;
+        padding:12px 16px;
+        margin:12px 0;
+        display:block;
+        text-align:center;
+        letter-spacing:0.15em;
+        text-transform:uppercase;
+        font-size:0.75rem;
+      }
+      .layout-btn:hover {
+        background:#00ffcc;
+        color:#000;
+      }
+
+      .btn-95 {
+        display:inline-flex;
+        align-items:center;
+        gap:0.5rem;
+        background:#d4d0c8;
+        border:2px solid #808080;
+        box-shadow:2px 2px 0 #000;
+        padding:0.45rem 0.9rem;
+        font-size:0.75rem;
+        text-transform:uppercase;
+        letter-spacing:0.12em;
+        color:#000;
+      }
+      .btn-95:hover {
+        background:#e4e0d8;
+      }
+    }
+  </style>
+</head>
+
+<body class="scroll-smooth">
+
+  <!-- ================= NAV ================= -->
+  <nav class="fixed top-0 left-0 w-full z-40" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+
+      <!-- LOGO -->
+      <a href="layout-1990-2035.html" class="y2k-logo" data-text="Porcelain Witness">Porcelain Witness</a>
+
+      <!-- MENU -->
+      <div class="hidden md:flex space-x-8 text-xs tracking-[0.2em] uppercase items-center">
+        <a href="layout-1990-2035.html" class="text-[#e5ffe5] hover:text-[#00ffcc]">Home</a>
+        <a href="collections-1990-2035.html" class="text-[#e5ffe5] hover:text-[#00ffcc]">Collections</a>
+
+        <div class="relative group cursor-pointer">
+          <span class="text-[#e5ffe5] hover:text-[#00ffcc] flex items-center gap-1">
+            Exhibition <i class="fa fa-angle-down"></i>
+          </span>
+          <div class="absolute left-0 top-full nav-dropdown pt-3 hidden group-hover:block">
+            <div class="bg-black/95 border border-[#00ffcc]/40">
+              <a href="timeline-1990-2035.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:text-[#00ffcc] border-b border-white/10">
+                Timeline Narrative
+              </a>
+              <a href="technique-1990-2035.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:text-[#00ffcc] border-b border-white/10">
+                Craft Narrative
+              </a>
+              <a href="culture-1990-2035.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:text-[#00ffcc]">
+                Culture Narrative
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="aboutus-1990-2035.html" class="text-[#00ffcc] font-semibold">About Us</a>
+
+        <button id="layoutToggle" class="text-[#e5ffe5] hover:text-[#00ffcc] flex items-center gap-2">
+          Choose Layout <i class="fa fa-chevron-down text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button class="md:hidden text-[#e5ffe5] text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div id="mobileMenu" class="hidden bg-black/95 text-[#e5ffe5] px-6 py-4 space-y-3 md:hidden">
+    <a href="layout-1990-2035.html" class="block py-2 border-b border-[#00ffcc]/40">Home</a>
+    <a href="collections-1990-2035.html" class="block py-2 border-b border-[#00ffcc]/40">Collections</a>
+
+    <div class="border-b border-[#00ffcc]/40 pb-3">
+      <p class="py-2 uppercase tracking-widest text-[#00ffcc]">Exhibition</p>
+      <div class="pl-4 space-y-2 text-sm">
+        <a href="timeline-1990-2035.html" class="block hover:text-[#00ffcc]">Timeline Narrative</a>
+        <a href="technique-1990-2035.html" class="block hover:text-[#00ffcc]">Craft Narrative</a>
+        <a href="culture-1990-2035.html" class="block hover:text-[#00ffcc]">Culture Narrative</a>
+      </div>
+    </div>
+
+    <a href="aboutus-1990-2035.html" class="block py-2 text-[#00ffcc] font-semibold">About Us</a>
+    <button id="mobileLayoutToggle" class="block w-full text-left py-2">
+      Choose Your Layout
+    </button>
+  </div>
+
+  <!-- =============== LAYOUT PANEL =============== -->
+  <div class="layout-panel" id="layoutPanel">
+    <div id="layoutClose" class="text-white hover:text-[#00ffcc] text-xl absolute top-5 right-5 cursor-pointer">
+      <i class="fa fa-times"></i>
+    </div>
+
+    <h3 class="text-xl mb-6 text-white tracking-widest">Choose your layout</h3>
+
+    <p class="text-sm leading-relaxed text-[#e5ffe5] mb-8">
+      Switch between different period-inspired visual styles. Content stays the same; only the interface changes.
+    </p>
+
+    <a href="layout-1500-1650.html" class="layout-btn">1500–1650 Layout</a>
+    <a href="layout-1650-1800.html" class="layout-btn">1650–1800 Layout</a>
+    <a href="layout-1800-1900.html" class="layout-btn">1800–1900 Layout</a>
+    <a href="layout-1900-1990.html" class="layout-btn">1900–1990 Layout</a>
+    <a href="layout-1990-2035.html" class="layout-btn" style="background:#00ffcc;color:#000;">1990–2035 Layout (Current)</a>
+    <a href="layout-2035-future.html" class="layout-btn">2035–Future Layout</a>
+  </div>
+
+  <!-- =============== HERO / WIN95 WINDOW =============== -->
+  <header class="relative min-h-[70vh] flex items-center justify-center overflow-hidden pt-24">
+    <div class="absolute inset-0 z-0">
+      <div class="absolute inset-0 bg-gradient-to-br from-black via-black/80 to-black/90"></div>
+    </div>
+
+    <div class="container mx-auto px-4 md:px-8 relative z-10">
+      <div class="win95-window max-w-4xl mx-auto p-4 md:p-6">
+        <div class="win95-titlebar">
+          <span>ABOUT_PW.EXE — 1990–2035 MODE</span>
+          <div class="win95-controls"><span>_</span><span>□</span><span>X</span></div>
+        </div>
+
+        <div class="bg-[#e0e0e0] px-6 py-8">
+          <h1 class="text-3xl md:text-4xl font-bold text-black mb-4 tracking-[0.12em]">
+            ABOUT THIS PROJECT
+          </h1>
+          <p class="text-sm md:text-base text-black leading-relaxed mb-4">
+            Learn how <strong>Porcelain Witness</strong> was conceived, curated, and built as a digital exhibition
+            that bridges art history, cultural exchange, and web technology.
+          </p>
+          <a href="#about-start" class="btn-95 mt-2">
+            <i class="fa fa-play"></i> Start · About Page
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =============== MAIN CONTENT =============== -->
+  <main id="about-start" class="pt-16 pb-16">
+
+    <!-- Project background -->
+    <section class="bg-transparent">
+      <div class="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-10">
+        <p class="text-xs tracking-[0.28em] uppercase text-gray-400 mb-3">
+          About · Project Background
+        </p>
+
+        <h2 class="font-serif text-2xl md:text-3xl text-[#e5ffe5] mb-4 leading-snug">
+          Project Background
+        </h2>
+
+        <p class="text-sm md:text-base text-gray-200 leading-relaxed mb-4">
+          This website was created as the final project for the course
+          <em>Information Modeling and Web Technology</em> (A.Y. 2024/2025), part of the
+          Master’s Degree Programme in <em>Digital Humanities and Digital Knowledge</em>
+          at the University of Bologna. The course is taught by
+          <strong>Prof. Fabio Vitali</strong> and follows the framework called
+          <strong>MMMM (Multimedia Museum Meta Mirror)</strong>, a model for exploring how narratives,
+          metadata and web technologies can support digital cultural experiences.
+        </p>
+
+        <p class="text-sm md:text-base text-gray-300 leading-relaxed">
+          <strong>Porcelain Witness</strong> was developed as a hands-on experiment in curatorial storytelling:
+          we combined historical research, narrative design, and interface prototyping to translate a
+          multi-century story of Chinese porcelain into an accessible web-based exhibition.
+        </p>
+      </div>
+    </section>
+
+    <!-- Exhibition theme -->
+    <section class="bg-transparent border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-10">
+        <p class="text-xs tracking-[0.28em] uppercase text-gray-400 mb-3">
+          About · Exhibition Theme
+        </p>
+
+        <h2 class="font-serif text-2xl md:text-3xl text-[#e5ffe5] mb-4 leading-snug">
+          Exhibition Theme · <span class="italic">Porcelain Witness</span>
+        </h2>
+
+        <p class="text-sm md:text-base text-gray-200 leading-relaxed mb-4">
+          <em>Porcelain Witness</em> presents a virtual journey through five centuries of Chinese porcelain.
+          Using eighteen carefully selected objects, the exhibition forms a historical corridor that
+          stretches from the Ming dynasty to the present day. Each object functions as a “witness”:
+          it records not only technical innovation but also shifts in taste, diplomacy, trade, and
+          everyday life.
+        </p>
+
+        <p class="text-sm md:text-base text-gray-300 leading-relaxed">
+          Rather than treating porcelain as a static luxury good, the exhibition highlights how
+          ceramic surfaces capture movements of people, images, and ideas. Across time, porcelain
+          absorbs foreign motifs, adapts to regional markets, and becomes entangled with political
+          projects and contemporary art practices.
+        </p>
+      </div>
+    </section>
+
+    <!-- Structure of the exhibition -->
+    <section class="bg-transparent border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12 grid md:grid-cols-2 gap-10 items-start">
+        <div>
+          <p class="text-xs tracking-[0.28em] uppercase text-gray-400 mb-3">
+            About · Narrative Structure
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl text-[#e5ffe5] mb-4 leading-snug">
+            Three Interwoven Lines: Timeline, Craft, and Culture
+          </h2>
+          <p class="text-sm md:text-base text-gray-200 leading-relaxed mb-3">
+            To keep the exhibition focused yet multi-dimensional, we organised the eighteen objects into
+            three narrative lines:
+          </p>
+          <ul class="text-sm md:text-base text-gray-300 leading-relaxed space-y-2 list-disc list-inside">
+            <li>
+              <strong>Timeline Narrative</strong> traces the broad historical arc, following porcelain
+              from imperial kilns and maritime trade routes to socialist diplomacy and global contemporary art.
+            </li>
+            <li>
+              <strong>Craft Narrative</strong> foregrounds techniques and materials, from cobalt blue
+              and wucai enamels to falangcai painting and modern collaborative production in Jingdezhen.
+            </li>
+            <li>
+              <strong>Culture Narrative</strong> examines how porcelain participates in cross-cultural
+              exchange, urban consumption, political symbolism, and transnational collaboration.
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-black/40 border border-[#00ffcc]/40 p-6 md:p-7">
+          <h3 class="text-sm uppercase tracking-[0.22em] text-[#00ffcc] mb-4">
+            Curatorial Focus
+          </h3>
+          <p class="text-xs md:text-sm text-gray-200 leading-relaxed mb-3">
+            Each storyline can be explored independently, but they are meant to intersect. Visitors are
+            encouraged to move back and forth between time, technique, and cultural context, reconstructing
+            their own pathways through the exhibition.
+          </p>
+          <p class="text-xs md:text-sm text-gray-300 leading-relaxed">
+            This modular structure also reflects the logic of the MMMM framework: objects, narratives, and
+            interfaces are treated as layers that can be recombined, compared, and reframed across
+            different layouts and devices.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Design & technology -->
+    <section class="bg-transparent border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12 grid md:grid-cols-2 gap-10 items-start">
+        <div>
+          <p class="text-xs tracking-[0.28em] uppercase text-gray-400 mb-3">
+            About · Design & Technology
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl text-[#e5ffe5] mb-4 leading-snug">
+            Design Choices and Technical Implementation
+          </h2>
+          <p class="text-sm md:text-base text-gray-200 leading-relaxed mb-3">
+            The project is built primarily with <strong>HTML</strong> and <strong>CSS</strong>, using
+            <strong>Tailwind CSS</strong> in the 1990–2035 layout to simulate a retro-futuristic,
+            Y2K-inspired interface. The goal is to echo the idea of “digital porcelain”: a surface where
+            historical content is rendered through contemporary screen aesthetics.
+          </p>
+          <p class="text-sm md:text-base text-gray-300 leading-relaxed">
+            Responsive design ensures that the exhibition can be accessed on different devices, while
+            simple interactions such as hover states, layout switching, and smooth scrolling support an
+            intuitive, low-barrier experience. No heavy frameworks are used; the emphasis remains on
+            clarity, legibility, and the narrative structure defined by MMMM.
+          </p>
+        </div>
+
+        <div class="bg-black/40 border border-[#00ffcc]/40 p-6 md:p-7">
+          <h3 class="text-sm uppercase tracking-[0.22em] text-[#00ffcc] mb-4">
+            From Metadata to Interface
+          </h3>
+          <p class="text-xs md:text-sm text-gray-200 leading-relaxed mb-3">
+            Throughout the project, we worked with structured metadata for each object: titles, dates,
+            provenance, techniques, dimensions, and narrative notes. These records informed not only the
+            catalogue entries but also the way objects appear in different sections and layouts.
+          </p>
+          <p class="text-xs md:text-sm text-gray-300 leading-relaxed">
+            In this sense, the website is both an exhibition and a metadata experiment:
+            it asks how descriptive fields can be translated into visual hierarchy, navigation, and
+            cross-links between stories.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="bg-transparent border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-12">
+        <p class="text-xs tracking-[0.28em] uppercase text-gray-400 mb-3">
+          About · Project Team
+        </p>
+
+        <h2 class="font-serif text-2xl md:text-3xl text-[#e5ffe5] mb-4 leading-snug">
+          Project Team · UNIBO DHDK
+        </h2>
+
+        <p class="text-sm md:text-base text-gray-200 leading-relaxed mb-5">
+          <strong>Porcelain Witness</strong> was developed by a small team of students from the
+          <em>Digital Humanities and Digital Knowledge</em> programme at the University of Bologna.
+          Each member contributed to research, writing, and web development in different ways.
+        </p>
+
+        <div class="grid md:grid-cols-3 gap-6 text-sm md:text-base text-gray-200">
+          <div class="border border-[#00ffcc]/40 bg-black/40 px-4 py-5">
+            <h3 class="font-semibold text-[#00ffcc] mb-1">Yuming Lian</h3>
+            <p class="text-xs md:text-sm leading-relaxed">
+              Research and curatorial writing, focus on object selection, cultural narrative
+              and exhibition structure.
+            </p>
+          </div>
+
+          <div class="border border-[#00ffcc]/40 bg-black/40 px-4 py-5">
+            <h3 class="font-semibold text-[#00ffcc] mb-1">Xinyi Guo</h3>
+            <p class="text-xs md:text-sm leading-relaxed">
+              Visual design and layout experimentation, including navigation structure and
+              the organisation of narrative sections.
+            </p>
+          </div>
+
+          <div class="border border-[#00ffcc]/40 bg-black/40 px-4 py-5">
+            <h3 class="font-semibold text-[#00ffcc] mb-1">Yutong Li</h3>
+            <p class="text-xs md:text-sm leading-relaxed">
+              Web implementation and content integration, coordinating between MMMM requirements,
+              metadata schema and page-level interactions.
+            </p>
+          </div>
+        </div>
+
+        <p class="text-xs md:text-sm text-gray-400 mt-6">
+          Supervision: <strong>Prof. Fabio Vitali</strong>, Department of Classical Philology and Italian Studies,
+          University of Bologna.
+        </p>
+      </div>
+    </section>
+
+    <!-- Epilogue -->
+    <section class="bg-transparent border-t border-white/10">
+      <div class="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-10">
+        <h2 class="font-serif text-xl md:text-2xl text-[#e5ffe5] mb-3">
+          Epilogue · Why a Digital Porcelain Exhibition?
+        </h2>
+        <p class="text-sm md:text-base text-gray-200 leading-relaxed mb-3">
+          Building <em>Porcelain Witness</em> as a website allowed us to experiment with what a
+          “museum experience” can look like outside the physical gallery. Screens do not replace
+          objects, but they open other possibilities: parallel storylines, reconfigurable layouts,
+          and access that is not bound to a single city or institution.
+        </p>
+        <p class="text-sm md:text-base text-gray-300 leading-relaxed">
+          We hope this project can be read as both a tribute to the richness of Chinese porcelain
+          and a small case study in how digital humanities can support curatorial thinking. If you
+          are curious about specific objects, you can return to the collections view and explore
+          each piece in more detail.
+        </p>
+      </div>
+    </section>
+
+    <div class="max-w-5xl mx-auto px-4 md:px-6 pb-6">
+      <p class="text-xs md:text-sm text-gray-400 text-center">
+        <a href="collections-1990-2035.html" class="underline hover:text-[#00ffcc]">
+          Click here to browse all objects in the collection
+        </a>
+      </p>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-black border-t border-[#00ffcc]/30 text-[#e5ffe5] py-8">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-gray-400">
+          Porcelain Witness · UNIBO DHDK
+        </p>
+        <p class="text-xs text-gray-500 mt-1">
+          Five Centuries of China and the World · Student project for “Information Modeling and Web Technology”
+        </p>
+      </div>
+      <p class="text-xs text-gray-500 text-center md:text-right">
+        Team: Yuming Lian · Xinyi Guo · Yutong Li
+      </p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    // Shrink nav on scroll
+    window.addEventListener('scroll', function() {
+      const nav = document.getElementById('mainNav');
+      if (window.scrollY > 40) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // Mobile menu toggle
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', () => {
+          mobileMenu.classList.toggle('hidden');
+        });
+      }
+
+      // Layout panel toggle
+      const layoutToggle = document.getElementById('layoutToggle');
+      const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+      const layoutPanel = document.getElementById('layoutPanel');
+      const layoutClose = document.getElementById('layoutClose');
+
+      function togglePanel() {
+        if (!layoutPanel) return;
+        layoutPanel.classList.toggle('active');
+      }
+
+      if (layoutToggle) {
+        layoutToggle.addEventListener('click', togglePanel);
+      }
+      if (mobileLayoutToggle) {
+        mobileLayoutToggle.addEventListener('click', () => {
+          togglePanel();
+          if (mobileMenu) mobileMenu.classList.add('hidden');
+        });
+      }
+      if (layoutClose) {
+        layoutClose.addEventListener('click', () => {
+          layoutPanel.classList.remove('active');
+        });
+      }
+
+      // Simple fade-in for images
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+        img.onload = function() {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        };
+        if (img.complete) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

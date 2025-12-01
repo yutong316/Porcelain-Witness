@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porcelain Witness: 1900-1990 Era Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Prata&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ceramic: {
+                            black: '#1D1D1D', /* 纯粹的黑，像印刷油墨 */
+                            white: '#FDFBF7', /* 暖白纸张 */
+                            teal: '#264653',  /* 孔雀绿/复古蓝，民国经典色 */
+                            red: '#A63737',   /* 砖红/革命红 */
+                            gold: '#E9C46A',  /* 哑光金 */
+                            gray: '#606C38',  /* 橄榄灰 */
+                            light: '#F4A261'  /* 暖橙色点缀 */
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif', 'system-ui'], /* 现代主义无衬线 */
+                        serif: ['"Prata"', '"Noto Serif SC"', 'serif'], /* 时尚的衬线标题 */
+                    },
+                    boxShadow: {
+                        'poster': '6px 6px 0px 0px rgba(38, 70, 83, 1)', /* 实色海报阴影 */
+                        'poster-hover': '3px 3px 0px 0px rgba(166, 55, 55, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow-deco {
+                text-shadow: 2px 2px 0px #E9C46A;
+            }
+            /* Art Deco 风格边框 */
+            .deco-border {
+                border: 3px solid #264653;
+                position: relative;
+            }
+            /* 这种风格喜欢几何线条 */
+            .deco-line {
+                height: 4px;
+                background-image: linear-gradient(90deg, #264653 50%, transparent 50%);
+                background-size: 10px 100%;
+            }
+            .exhibition-card {
+                transition: all 0.2s ease;
+                border: 2px solid #264653;
+                background: #fff;
+            }
+            .exhibition-card:hover {
+                transform: translate(-3px, -3px);
+                box-shadow: 8px 8px 0px #A63737;
+            }
+            .scroll-smooth {
+                scroll-behavior: smooth;
+            }
+            .artifact-link {
+                color: #264653;
+                text-decoration: none;
+                border-bottom: 2px solid #E9C46A;
+                font-weight: 700;
+                padding-bottom: 2px;
+            }
+            .artifact-link:hover {
+                background: #E9C46A;
+                color: #1D1D1D;
+            }
+            /* 滑块样式 - 几何化 */
+            .slider-container {
+                position: relative;
+                overflow: hidden;
+                height: 100%;
+                border: 4px solid #264653;
+                box-shadow: 8px 8px 0px #E9C46A; /* 撞色阴影 */
+            }
+            .slider {
+                display: flex;
+                transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* 机械感缓动 */
+                height: 100%;
+            }
+            .slide {
+                min-width: 100%;
+                height: 100%;
+            }
+            /* 黑白滤镜，悬停恢复色彩 - 象征从旧时代到新时代的过渡 */
+            .slide img {
+                filter: grayscale(80%) contrast(110%);
+                transition: filter 0.5s ease;
+            }
+            .slider-container:hover .slide img {
+                filter: grayscale(0%) contrast(100%);
+            }
+            
+            .slide-arrow {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                z-index: 10;
+                background: #264653;
+                border: none;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                color: #fff;
+                border-radius: 0; /* 直角 */
+            }
+            .slide-arrow:hover {
+                background: #A63737;
+                box-shadow: 3px 3px 0px #1D1D1D;
+            }
+            .slide-arrow-left { left: 0; }
+            .slide-arrow-right { right: 0; }
+            
+            .slide-dot {
+                width: 12px;
+                height: 12px;
+                background: #fff;
+                border: 2px solid #264653;
+                display: inline-block;
+                margin: 0 4px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                border-radius: 0; /* 方形点 */
+            }
+            .slide-dot.active {
+                background: #A63737;
+                transform: scale(1.2);
+            }
+            /* 内容区块高度同步 */
+            .section-content {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                justify-content: center;
+                border-left: 4px solid #E9C46A;
+                padding-left: 2rem;
+            }
+            /* 滚动动画 */
+            .animate-slide-in {
+                opacity: 0;
+                transform: translateX(-30px);
+                transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+            .animate-slide-in.active {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            /* 年代布局选择器样式 */
+            .layout-panel {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 380px;
+                height: 100vh;
+                background: #264653;
+                border-left: 4px solid #A63737;
+                z-index: 9999;
+                padding: 40px 30px;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                overflow-y: auto;
+                color: #FDFBF7;
+            }
+            .layout-panel.active {
+                transform: translateX(0);
+            }
+            .layout-close {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                cursor: pointer;
+                color: #E9C46A;
+            }
+            
+            /* 布局按钮 - 复古海报风格 */
+            .layout-btn {
+                padding: 12px 16px;
+                transition: all 0.2s;
+                cursor: pointer;
+                font-weight: 700;
+                display: block;
+                width: 100%;
+                text-align: center;
+                margin-top: 8px;
+                border: 2px solid rgba(255,255,255,0.2);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+            .layout-btn-1800 { background: #3a5a40; color: #daded4; font-family: 'Brush Script MT', cursive; }
+            
+            /* 1900-1990 高亮 */
+            .layout-btn-1850 { 
+                background: #A63737; 
+                color: #fff; 
+                border: 2px solid #E9C46A;
+                box-shadow: 4px 4px 0px #1D1D1D;
+                font-family: 'Prata', serif;
+                position: relative;
+            }
+            .layout-btn-1850::before {
+                content: '● ';
+                color: #E9C46A;
+            }
+            
+            .layout-btn-1990 { background: #262626; color: #ffffff; border: 1px solid #555; }
+            .layout-btn-2035 { background: linear-gradient(135deg, #14141e, #2d1b4e); color: #e0e0e0; }
+            .layout-btn-1500 { background: #f0e6d6; color: #2c2418; }
+            .layout-btn-1650 { background: #e8d9c0; color: #231b10; }
+
+            .layout-row { display: flex; gap: 15px; margin-bottom: 25px; }
+            .layout-item { flex: 1; }
+        }
+    </style>
+</head>
+<body class="bg-ceramic-white text-ceramic-black font-sans leading-relaxed selection:bg-ceramic-red selection:text-white">
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b-4 border-ceramic-teal bg-ceramic-white text-ceramic-teal shadow-lg" id="mainNav">
+        <div class="container mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+            <a href="index.html" class="text-3xl font-serif font-bold tracking-tighter text-ceramic-teal hover:text-ceramic-red transition-colors uppercase">
+                Porcelain<span class="text-ceramic-red">.</span>Witness
+            </a>
+            <div class="hidden md:flex space-x-8 items-center font-sans font-bold text-sm tracking-widest uppercase">
+                <a href="index.html" class="hover:text-ceramic-red transition-colors decoration-2 underline-offset-4 hover:underline">Home</a>
+                <a href="1800-1900layout collection.html" class="hover:text-ceramic-red transition-colors decoration-2 underline-offset-4 hover:underline">Collections</a>
+                
+                <div id="exhibitionTrigger" class="relative h-full flex items-center cursor-pointer">
+                    <span class="text-ceramic-teal hover:text-ceramic-red transition-colors flex items-center gap-1">
+                        EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+                    </span>
+                    <div id="exhibitionDropdown" class="hidden absolute top-full left-0 w-56 bg-ceramic-black/95 backdrop-blur-md shadow-2xl rounded-sm pt-2 overflow-hidden border-t-2 border-ceramic-white/20">
+                        <a href="1800-1900 timeline web.html" class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">Timeline Narrative</a>
+                        <a href="1800-1900 technique narrative web.html" class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">Craft Narrative</a>
+                        <a href="1800-1900 culture narrative web.html" class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors">Culture Narrative</a>
+                    </div>
+                </div>
+ 
+                <a href="1800-1900layout aboutus.html" class="hover:text-ceramic-red transition-colors decoration-2 underline-offset-4 hover:underline">About Us</a>
+                <button id="layoutToggle" class="bg-ceramic-teal text-white px-5 py-2 hover:bg-ceramic-red hover:shadow-poster-hover transition-all shadow-poster font-bold border-2 border-ceramic-black">
+                    1900 - 1990 ERA
+                </button>
+            </div>
+            <button class="md:hidden text-ceramic-teal text-2xl" id="menuBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <div class="md:hidden hidden bg-ceramic-white border-b-4 border-ceramic-teal absolute w-full" id="mobileMenu">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4 font-bold text-ceramic-teal">
+                <a href="index.html" class="py-2 border-b border-ceramic-teal/20">HOME</a>
+                <a href="1800-1900layout collection.html" class="py-2 border-b border-ceramic-teal/20">COLLECTIONS</a>
+                <div class="relative group h-full flex flex-col cursor-pointer">
+                    <span class="text-ceramic-teal hover:text-ceramic-red transition-colors flex items-center gap-1">
+                        EXHIBITION
+                    </span>
+                     <div class="pl-4 mt-2 space-y-2">
+                        <a href="timeline web.html" class="block text-sm text-ceramic-teal/80 hover:text-ceramic-red">Timeline Narrative</a>
+                        <a href="technique narrative web.html" class="block text-sm text-ceramic-teal/80 hover:text-ceramic-red">Craft Narrative</a>
+                        <a href="culture narrative web.html" class="block text-sm text-ceramic-teal/80 hover:text-ceramic-red">Culture Narrative</a>
+                    </div>
+                </div>
+                <a href="1800-1900layout aboutus.html" class="py-2 border-b border-ceramic-teal/20">ABOUT US</a>
+                <button id="mobileLayoutToggle" class="py-2 text-left text-ceramic-red">CHOOSE LAYOUT</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="layout-panel font-sans" id="layoutPanel">
+        <div class="layout-close" id="layoutClose"><i class="fa fa-times text-2xl"></i></div>
+        <h3 class="text-3xl font-serif font-bold mb-6 text-ceramic-gold">Select Era</h3>
+        <p class="text-gray-300 mb-8 text-sm">Experience the exhibition through the lens of different historical periods.</p>
+        
+        <div class="mb-6">
+            <h4 class="text-sm font-bold mb-1 opacity-70 uppercase text-ceramic-gold">Default Style</h4>
+            <a href="index.html" class="layout-btn bg-white text-ceramic-black border-none hover:bg-ceramic-light hover:text-white">Default Layout</a>
+        </div>
+
+        <div class="layout-row">
+            <div class="layout-item">
+                <h4 class="text-sm font-bold mb-1 opacity-70 uppercase">1500 ~ 1650</h4>
+                <a href="layout-1500-1650.html" class="layout-btn layout-btn-1500">Ming Dynasty</a>
+            </div>
+            <div class="layout-item">
+                <h4 class="text-sm font-bold mb-1 opacity-70 uppercase">1650 ~ 1800</h4>
+                <a href="layout-1650-1800.html" class="layout-btn layout-btn-1650">High Qing</a>
+            </div>
+        </div>
+        <div class="layout-row">
+            <div class="layout-item">
+                <h4 class="text-sm font-bold mb-1 opacity-70 uppercase">1800 ~ 1900</h4>
+                <a href="layout-1800-1900.html" class="layout-btn layout-btn-1800">Late Qing</a>
+            </div>
+            <div class="layout-item">
+                <h4 class="text-sm font-bold mb-1 text-ceramic-gold uppercase">1900 ~ 1990</h4>
+                <a href="layout-1900-1990.html" class="layout-btn layout-btn-1800">Republic</a>
+            </div>
+        </div>
+        <div class="layout-row">
+            <div class="layout-item">
+                <h4 class="text-sm font-bold mb-1 opacity-70 uppercase">1990 ~ 2035</h4>
+                <a href="layout-1990-2035.html" class="layout-btn layout-btn-1990">Modern Era</a>
+            </div>
+            <div class="layout-item">
+                <h4 class="text-sm font-bold mb-1 opacity-70 uppercase">2035 ~ Future</h4>
+                <a href="layout-2035-future.html" class="layout-btn layout-btn-2035">Future Tech</a>
+            </div>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-ceramic-red">
+            <a href="index.html" class="block w-full py-3 text-center bg-white text-ceramic-teal font-bold hover:bg-ceramic-gold transition-colors">RETURN TO DEFAULT</a>
+        </div>
+    </div>
+
+    <header class="relative h-screen flex items-center justify-center overflow-hidden border-b-8 border-ceramic-teal">
+        <div class="absolute inset-0 z-0">
+            <img src="hero-2-bg.png" alt="Cover" class="w-full h-full object-cover grayscale-[30%] contrast-125">
+            <div class="absolute inset-0 bg-ceramic-teal/40 mix-blend-multiply"></div>
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle, transparent 20%, #1D1D1D 120%);"></div>
+        </div>
+        <div class="container mx-auto px-4 md:px-8 relative z-10">
+            <div class="max-w-4xl mx-auto bg-ceramic-white/90 p-8 md:p-12 shadow-poster border-4 border-ceramic-black">
+                <div class="flex justify-between items-center mb-6 border-b-2 border-ceramic-black pb-2">
+                    <span class="font-bold text-ceramic-red tracking-widest uppercase">Special Exhibition</span>
+                    <span class="font-bold text-ceramic-teal tracking-widest">NO. 1900-1990</span>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-serif font-bold text-ceramic-black text-shadow-deco leading-none mb-6">
+                    Porcelain<br>Witness
+                </h1>
+                <p class="text-xl text-ceramic-teal font-sans font-medium mb-8 leading-relaxed">
+                    Five Centuries of China and the World. <br>
+                    <span class="text-ceramic-red">From Tradition to Modernity.</span>
+                </p>
+                <a href="#exhibition3" class="inline-block bg-ceramic-teal text-white px-8 py-4 font-bold uppercase tracking-widest hover:bg-ceramic-red hover:shadow-poster-hover shadow-poster transition-all border-2 border-ceramic-black">
+                    Start Tour
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section id="exhibition3" class="py-24 bg-ceramic-white relative overflow-hidden">
+        <div class="absolute -right-20 bottom-20 text-[200px] font-serif text-ceramic-red/5 pointer-events-none font-bold">TIME</div>
+        <div class="container mx-auto px-4 md:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row gap-12 h-auto md:h-[700px] items-center">
+                <div class="md:w-1/2 section-content animate-slide-in pr-0 md:pr-12">
+                    <span class="inline-block bg-ceramic-black text-white px-3 py-1 font-bold text-xs uppercase tracking-widest mb-4">Gallery 01</span>
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold mb-6 text-ceramic-black">
+                        Historical Timeline
+                    </h2>
+                    <div class="deco-line mb-6 w-full"></div>
+                    <p class="text-ceramic-teal text-lg mb-8 font-light">
+                        500 Years of Motion. Through these understated works, we see a world in motion—and how porcelain both recorded and shaped it.
+                    </p>
+                    
+                    <div id="craft3Descriptions" class="space-y-6 mb-8 flex-grow">
+                        <div class="craft-description active p-4 border-2 border-dashed border-ceramic-gray bg-white/50">
+                            <h3 class="font-serif font-bold text-lg text-ceramic-black">1. The Empire's Gaze</h3>
+                            <p class="text-gray-500 text-sm">Ming Dynasty</p>
+                        </div>
+                        <div class="craft-description hidden p-4 border-2 border-dashed border-ceramic-gray bg-white/50">
+                            <h3 class="font-serif font-bold text-lg text-ceramic-black">2. Cosmos of the Court</h3>
+                            <p class="text-gray-500 text-sm">High Qing</p>
+                        </div>
+                        <div class="craft-description hidden p-4 border-2 border-dashed border-ceramic-gray bg-white/50">
+                            <h3 class="font-serif font-bold text-lg text-ceramic-black">3. A Shift in the Wind</h3>
+                            <p class="text-gray-500 text-sm">Late Qing</p>
+                        </div>
+                        <div class="craft-description hidden p-4 border-2 border-dashed border-ceramic-gray bg-white/50">
+                            <h3 class="font-serif font-bold text-lg text-ceramic-black">4. The World's Echo</h3>
+                            <p class="text-gray-500 text-sm">Modern Era</p>
+                        </div>
+                        <div class="craft-description hidden p-4 border-2 border-dashed border-ceramic-gray bg-white/50">
+                            <h3 class="font-serif font-bold text-lg text-ceramic-black">5. Prelude to the Future</h3>
+                            <p class="text-gray-500 text-sm">Digital Age</p>
+                        </div>
+                    </div>
+                    
+                    <a href="#exhibition1" class="inline-flex items-center text-ceramic-red font-bold hover:text-ceramic-black transition-colors uppercase tracking-wider group">
+                        Next: The Soul of Craft <span class="bg-ceramic-red text-white w-6 h-6 flex items-center justify-center rounded-full ml-3 group-hover:bg-ceramic-black transition-colors">&darr;</span>
+                    </a>
+                </div>
+                
+                <div class="md:w-1/2 slider-container h-[500px] md:h-full animate-slide-in">
+                    <div class="slider" id="slider3">
+                        <div class="slide"><img src="https://picsum.photos/id/260/600/600" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="https://picsum.photos/id/262/600/600" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="https://picsum.photos/id/264/600/600" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="https://picsum.photos/id/266/600/600" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="https://picsum.photos/id/268/600/600" class="w-full h-full object-cover"></div>
+                    </div>
+                    
+                    <button class="slide-arrow slide-arrow-left" data-slider="3"><i class="fa fa-angle-left text-xl"></i></button>
+                    <button class="slide-arrow slide-arrow-right" data-slider="3"><i class="fa fa-angle-right text-xl"></i></button>
+                    
+                    <div class="absolute bottom-6 right-6 flex space-x-2 bg-white px-3 py-2 border-2 border-ceramic-black shadow-poster">
+                        <span class="slide-dot active" data-slider="3" data-index="0"></span>
+                        <span class="slide-dot" data-slider="3" data-index="1"></span>
+                        <span class="slide-dot" data-slider="3" data-index="2"></span>
+                        <span class="slide-dot" data-slider="3" data-index="3"></span>
+                        <span class="slide-dot" data-slider="3" data-index="4"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="exhibition1" class="py-24 bg-ceramic-white relative overflow-hidden border-t-4 border-ceramic-black">
+        <div class="absolute -left-20 top-20 text-[200px] font-serif text-ceramic-teal/5 pointer-events-none font-bold">CRAFT</div>
+        
+        <div class="container mx-auto px-4 md:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row gap-12 h-auto md:h-[700px] items-center">
+                <div class="md:w-1/2 section-content animate-slide-in pr-0 md:pr-12">
+                    <span class="inline-block bg-ceramic-gold text-ceramic-black px-3 py-1 font-bold text-xs uppercase tracking-widest mb-4">Gallery 02</span>
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold mb-6 text-ceramic-black">
+                        The Soul of Craft
+                    </h2>
+                    <div class="deco-line mb-6 w-full"></div>
+                    <p class="text-ceramic-teal text-lg mb-8 font-light">
+                        Seven Centuries of Jingdezhen's Technical Artistry. Amidst the roar of the 20th century, the quiet evolution of technique speaks volumes.
+                    </p>
+                    
+                    <div id="craft1Descriptions" class="space-y-6 mb-8 flex-grow">
+                        <div class="craft-description active p-5 bg-white border-l-8 border-ceramic-teal shadow-md">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-black">Cobalt & Underglaze</h3>
+                            <p class="text-gray-600 text-sm mt-2">The foundation of the blue empire.</p>
+                        </div>
+                        <div class="craft-description hidden p-5 bg-white border-l-8 border-ceramic-teal shadow-md">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-black">The Birth of Doucai</h3>
+                            <p class="text-gray-600 text-sm mt-2">A dialogue between fire and color.</p>
+                        </div>
+                        <div class="craft-description hidden p-5 bg-white border-l-8 border-ceramic-teal shadow-md">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-black">Flourishing Wucai</h3>
+                            <p class="text-gray-600 text-sm mt-2">Independence of color.</p>
+                        </div>
+                        <div class="craft-description hidden p-5 bg-white border-l-8 border-ceramic-teal shadow-md">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-black">Falangcai Peak</h3>
+                            <p class="text-gray-600 text-sm mt-2">East meets West in the kiln.</p>
+                        </div>
+                    </div>
+                    
+                    <a href="#exhibition2" class="inline-flex items-center text-ceramic-red font-bold hover:text-ceramic-black transition-colors uppercase tracking-wider group">
+                        Next: Global Imagination <span class="bg-ceramic-red text-white w-6 h-6 flex items-center justify-center rounded-full ml-3 group-hover:bg-ceramic-black transition-colors">&rarr;</span>
+                    </a>
+                </div>
+                
+                <div class="md:w-1/2 slider-container h-[500px] md:h-full animate-slide-in">
+                    <div class="slider" id="slider1">
+                        <div class="slide">
+                            <img src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/f5f92046f8c841c89a5d926d4e3cc8d1.png~tplv-a9rns2rl98-24:720:720.png?rcl=202511250145138C7B544CB0789CF6E181&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1764611114&x-signature=YDA8ClZX5sMhbKE9hrI4N9fu2hA%3D" alt="Blue and White" class="w-full h-full object-cover">
+                        </div>
+                        <div class="slide">
+                            <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/9fd1136edc2847929acccd383f11f11b.png~tplv-a9rns2rl98-24:720:720.png?rcl=202511250242365219EC823CF8281B2C2E&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1764614557&x-signature=0kIbmWWuwP7DzxcpPA%2F4y5ebqoM%3D" alt="Doucai" class="w-full h-full object-cover">
+                        </div>
+                        <div class="slide">
+                            <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/d0c797dcf4994121897a8d46518bb707.png~tplv-a9rns2rl98-24:720:720.png?rcl=20251125051934226CDD6C5D690F4424A0&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1764623975&x-signature=Dqm7bSchbi1GLYa3G6lpQfP6qYs%3D" alt="Wucai" class="w-full h-full object-cover">
+                        </div>
+                        <div class="slide">
+                            <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e7fbb88cf2ea46f299c6d05bef3ff7c7.png~tplv-a9rns2rl98-24:720:720.png?rcl=20251125051934226CDD6C5D690F4424A0&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1764623975&x-signature=BaFD5LljB20wws4ef0Hnp1gf1vo%3D" alt="Falangcai" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    
+                    <button class="slide-arrow slide-arrow-left" data-slider="1"><i class="fa fa-angle-left text-xl"></i></button>
+                    <button class="slide-arrow slide-arrow-right" data-slider="1"><i class="fa fa-angle-right text-xl"></i></button>
+                    
+                    <div class="absolute bottom-6 right-6 flex space-x-2 bg-white px-3 py-2 border-2 border-ceramic-black shadow-poster">
+                        <span class="slide-dot active" data-slider="1" data-index="0"></span>
+                        <span class="slide-dot" data-slider="1" data-index="1"></span>
+                        <span class="slide-dot" data-slider="1" data-index="2"></span>
+                        <span class="slide-dot" data-slider="1" data-index="3"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="exhibition2" class="py-24 bg-[#E0D8C8] relative border-t-4 border-ceramic-black">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex flex-col md:flex-row gap-12 h-auto md:h-[700px] items-center">
+                <div class="md:w-1/2 slider-container h-[500px] md:h-full order-2 md:order-1 animate-slide-in">
+                    <div class="slider" id="slider2">
+                        <div class="slide"><img src="wucaiCT1.png" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="buleandwhite2.png" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="duocaibowl.png" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="blueandwhitesnuff.png" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="bencharong.png" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="friendship.png" class="w-full h-full object-cover"></div>
+                        <div class="slide"><img src="GIRINO.png" class="w-full h-full object-cover"></div>
+                    </div>
+                    
+                    <button class="slide-arrow slide-arrow-left" data-slider="2"><i class="fa fa-angle-left text-xl"></i></button>
+                    <button class="slide-arrow slide-arrow-right" data-slider="2"><i class="fa fa-angle-right text-xl"></i></button>
+                    
+                    <div class="absolute bottom-6 left-6 flex space-x-2 bg-white px-3 py-2 border-2 border-ceramic-black shadow-poster">
+                        <span class="slide-dot active" data-slider="2" data-index="0"></span>
+                        <span class="slide-dot" data-slider="2" data-index="1"></span>
+                        <span class="slide-dot" data-slider="2" data-index="2"></span>
+                        <span class="slide-dot" data-slider="2" data-index="3"></span>
+                        <span class="slide-dot" data-slider="2" data-index="4"></span>
+                        <span class="slide-dot" data-slider="2" data-index="5"></span>
+                        <span class="slide-dot" data-slider="2" data-index="6"></span>
+                    </div>
+                </div>
+
+                <div class="md:w-1/2 section-content animate-slide-in pl-0 md:pl-12 order-1 md:order-2 !border-l-0 !border-r-4 border-ceramic-red !padding-left-0 !padding-right-2rem text-right">
+                    <span class="inline-block bg-ceramic-red text-white px-3 py-1 font-bold text-xs uppercase tracking-widest mb-4">Gallery 03</span>
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold mb-6 text-ceramic-black">
+                        Global Imagination
+                    </h2>
+                    <div class="deco-line mb-6 w-full ml-auto"></div>
+                    <p class="text-ceramic-teal text-lg mb-8 font-light">
+                        Civilizations in Motion. Eight works charting a "porcelain route" that connects China to the world in an age of change.
+                    </p>
+                    
+                    <div id="craft2Descriptions" class="space-y-6 mb-8 flex-grow">
+                        <div class="craft-description active">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Wucai Gourd Vase</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Ming Dynasty (1550–1600)</p>
+                        </div>
+                        <div class="craft-description hidden">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Blue-and-White Dish</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Export Ware (1580–1620)</p>
+                        </div>
+                        <div class="craft-description hidden">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Yangcai Bowl</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Yongzheng Period (1723–1735)</p>
+                        </div>
+                        <div class="craft-description hidden">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Snuff Bottle</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Late Qing (ca. 1900)</p>
+                        </div>
+                        <div class="craft-description hidden">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Bencharong Jars</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Thai Market (ca. 1900)</p>
+                        </div>
+                        <div class="craft-description hidden">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Friendship Sculpture</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Socialist Era (1960s)</p>
+                        </div>
+                        <div class="craft-description hidden">
+                            <h3 class="font-serif font-bold text-xl text-ceramic-red">Narrative Ceramics</h3>
+                            <p class="text-ceramic-black text-sm mt-1">Contemporary (2009)</p>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="inline-flex items-center text-ceramic-teal font-bold hover:text-ceramic-black transition-colors uppercase tracking-wider group flex-row-reverse">
+                        Back To Top <span class="bg-ceramic-teal text-white w-6 h-6 flex items-center justify-center rounded-full mr-3 group-hover:bg-ceramic-black transition-colors">&uarr;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-ceramic-teal text-white py-16 border-t-8 border-ceramic-black">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-4xl font-serif font-bold mb-4 text-shadow-deco">Porcelain Witness</h3>
+            <p class="text-ceramic-gold font-bold uppercase tracking-[0.2em] text-sm mb-8">1900 — 1990 Exhibition Layout</p>
+            <div class="w-16 h-1 bg-ceramic-red mx-auto mb-8"></div>
+            
+        
+            
+            <p class="text-xs opacity-60 font-sans">Authored by UNIBO DHDK Team</p>
+        </div>
+    </footer>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const nav = document.getElementById('mainNav');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2', 'shadow-xl');
+                nav.classList.remove('py-3');
+            } else {
+                nav.classList.add('py-3');
+                nav.classList.remove('py-2', 'shadow-xl');
+            }
+        });
+
+        // 移动端菜单切换
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 滚动动画
+        function initScrollAnimations() {
+            const animatedElements = document.querySelectorAll('.animate-slide-in');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            animatedElements.forEach(element => observer.observe(element));
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+                img.onload = function() { img.classList.remove('opacity-0'); img.classList.add('opacity-100'); }
+                if (img.complete) { img.classList.remove('opacity-0'); img.classList.add('opacity-100'); }
+            });
+
+            for (let i = 1; i <= 3; i++) { initSlider(i); }
+            initScrollAnimations();
+
+            // Layout Panel Logic
+            const layoutToggle = document.getElementById('layoutToggle');
+            const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+            const layoutPanel = document.getElementById('layoutPanel');
+            const layoutClose = document.getElementById('layoutClose');
+
+            function togglePanel() { layoutPanel.classList.toggle('active'); }
+            function closePanel() { layoutPanel.classList.remove('active'); }
+
+            layoutToggle.addEventListener('click', togglePanel);
+            mobileLayoutToggle.addEventListener('click', () => { togglePanel(); document.getElementById('mobileMenu').classList.add('hidden'); });
+            layoutClose.addEventListener('click', closePanel);
+
+            // --- 新增：点击显示/隐藏下拉菜单的逻辑 ---
+            const exhibitionTrigger = document.getElementById('exhibitionTrigger');
+            const exhibitionDropdown = document.getElementById('exhibitionDropdown');
+
+            // 点击 Trigger 切换
+            exhibitionTrigger.addEventListener('click', function(e) {
+                e.stopPropagation(); // 阻止冒泡，防止触发 document 点击事件
+                exhibitionDropdown.classList.toggle('hidden');
+            });
+
+            // 点击页面空白处关闭下拉菜单
+            document.addEventListener('click', function(e) {
+                // 如果点击的不是 Trigger 且不是 Dropdown 内部
+                if (!exhibitionTrigger.contains(e.target) && !exhibitionDropdown.contains(e.target)) {
+                    exhibitionDropdown.classList.add('hidden');
+                }
+            });
+        });
+
+        // 滑块逻辑
+        function initSlider(sliderId) {
+            const slidesContainer = document.getElementById(`slider${sliderId}`);
+            if (!slidesContainer) return;
+            
+            const slides = slidesContainer.querySelectorAll('.slide');
+            const descriptions = document.querySelectorAll(`#craft${sliderId}Descriptions .craft-description`);
+            const dots = document.querySelectorAll(`.slide-dot[data-slider="${sliderId}"]`);
+            const prevBtn = document.querySelector(`.slide-arrow-left[data-slider="${sliderId}"]`);
+            const nextBtn = document.querySelector(`.slide-arrow-right[data-slider="${sliderId}"]`);
+            let currentIndex = 0;
+            const totalSlides = slides.length;
+            let slideInterval;
+
+            function updateSlide(index) {
+                if(descriptions.length > 0) {
+                    descriptions.forEach((desc, i) => {
+                        if (i === index) {
+                            desc.classList.remove('hidden');
+                            desc.classList.add('active');
+                        } else {
+                            desc.classList.add('hidden');
+                            desc.classList.remove('active');
+                        }
+                    });
+                }
+                slidesContainer.style.transform = `translateX(-${index * 100}%)`;
+                
+                dots.forEach((dot, i) => {
+                    if (i === index) dot.classList.add('active');
+                    else dot.classList.remove('active');
+                });
+                currentIndex = index;
+            }
+
+            nextBtn.addEventListener('click', () => {
+                let newIndex = currentIndex + 1;
+                if (newIndex >= totalSlides) newIndex = 0;
+                updateSlide(newIndex);
+            });
+
+            prevBtn.addEventListener('click', () => {
+                let newIndex = currentIndex - 1;
+                if (newIndex < 0) newIndex = totalSlides - 1;
+                updateSlide(newIndex);
+            });
+
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const index = parseInt(dot.dataset.index);
+                    updateSlide(index);
+                });
+            });
+
+            let touchStartX = 0;
+            let touchEndX = 0;
+            slidesContainer.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+            slidesContainer.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                if (touchEndX - touchStartX > 50) prevBtn.click();
+                else if (touchStartX - touchEndX > 50) nextBtn.click();
+            });
+
+            function startAutoPlay() { slideInterval = setInterval(() => nextBtn.click(), 6000); }
+            startAutoPlay();
+            slidesContainer.addEventListener('mouseenter', () => clearInterval(slideInterval));
+            slidesContainer.addEventListener('mouseleave', startAutoPlay);
+        }
+    </script>
+</body>
+</html>

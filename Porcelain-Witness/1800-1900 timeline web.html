@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Timeline Narrative - 1800-1900 Era Style</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vintage: {
+                paper: '#F0EAD6',   /* 羊皮纸背景 */
+                ink: '#2C241E',     /* 墨色文字 */
+                red: '#8B3A3A',     /* 朱砂红 */
+                green: '#3A5A40',   /* 墨绿 */
+                gold: '#8B7355',    /* 古铜金 */
+                cream: '#FFFDD0',   /* 奶油色 */
+                border: '#5C5046'   /* 边框深灰 */
+            },
+          },
+          fontFamily: {
+            sans: ['Lora', 'serif'], /* 正文用衬线 */
+            serif: ['"Playfair Display"', '"Noto Serif SC"', 'serif'], /* 标题 */
+          },
+          boxShadow: {
+            'retro': '4px 4px 0px #8B7355', /* 复古硬阴影 */
+            'soft': '0 4px 20px rgba(44, 36, 30, 0.1)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 复古双线边框 */
+      .border-double-vintage {
+        border: 4px double #8B7355;
+      }
+      /* 纸张纹理背景 */
+      .bg-paper-texture {
+        background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+        background-blend-mode: multiply;
+      }
+      /* 图片复古滤镜 */
+      .vintage-img {
+        filter: sepia(30%) contrast(95%);
+        transition: filter 0.5s ease;
+      }
+      .vintage-img:hover {
+        filter: sepia(0%) contrast(100%);
+      }
+      /* 滚动条样式 */
+      .section-scroll::-webkit-scrollbar { width: 6px; }
+      .section-scroll::-webkit-scrollbar-track { background: rgba(139, 115, 85, 0.1); }
+      .section-scroll::-webkit-scrollbar-thumb { background: #8B7355; border-radius: 999px; }
+
+      /* --- 导航下拉菜单动画 --- */
+      .nav-dropdown {
+          display: none;
+          animation: fadeInDropdown 0.2s ease-in-out;
+      }
+      .group:hover .nav-dropdown {
+          display: block;
+      }
+      @keyframes fadeInDropdown {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      
+      /* 布局按钮样式 (复古) */
+      .layout-panel {
+        position: fixed; top: 0; right: 0; width: 380px; height: 100vh;
+        background: #F0EAD6; border-left: 4px double #8B7355; z-index: 9999;
+        padding: 30px 20px; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto;
+      }
+      .layout-panel.active { transform: translateX(0); }
+      
+      .layout-btn {
+        padding: 12px 20px; border: 1px solid #8B7355; margin-top: 5px; cursor: pointer; display: block; width: 100%; text-align: left; font-family: 'Playfair Display', serif; transition: all 0.3s;
+      }
+      .layout-btn:hover { background: #8B3A3A; color: #F0EAD6; border-color: #8B3A3A; }
+    }
+  </style>
+
+  <style>
+    /* vertical timeline */
+    .timeline-column {
+      position: relative;
+    }
+    .timeline-line {
+      position: absolute;
+      top: 6%;
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      /* 这里的线条颜色改为古铜金 */
+      background: linear-gradient(
+        to bottom,
+        rgba(139, 115, 85, 0.1),
+        rgba(139, 115, 85, 0.8),
+        rgba(139, 115, 85, 0.1)
+      );
+    }
+    .timeline-step {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      transform: rotate(45deg); /* 菱形点 */
+      border: 1px solid #8B7355;
+      background: #F0EAD6;
+      transition: all 0.3s ease;
+    }
+    .timeline-step:hover .timeline-dot {
+      background: #8B7355;
+    }
+    .timeline-step.timeline-active .timeline-dot {
+      border-color: #8B3A3A;
+      background: #8B3A3A;
+      box-shadow: 0 0 0 4px rgba(139, 58, 58, 0.2);
+      transform: rotate(45deg) scale(1.2);
+    }
+    .timeline-year-label {
+      position: absolute;
+      left: 180%;
+      white-space: nowrap;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      font-weight: bold;
+      color: #5C5046; /* 边框深灰 */
+      font-style: italic;
+    }
+    .timeline-step.timeline-active .timeline-year-label {
+      color: #8B3A3A; /* 激活变为朱砂红 */
+      text-decoration: underline;
+    }
+
+    /* right column article switch */
+    .section-article {
+      display: none;
+      animation: fadeIn 0.8s ease;
+    }
+    .section-article.active-article {
+      display: block;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .timeline-year-label {
+        display: none;
+      }
+    }
+
+    /* floorplan room labels on map (复古化) */
+    .map-room-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      /* 给地图加个边框 */
+      padding: 10px;
+      border: 1px dashed #8B7355;
+      border-radius: 4px;
+    }
+    .map-room-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      opacity: 0.9;
+      filter: sepia(30%); /* 地图复古滤镜 */
+    }
+    .map-room-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0.35rem 0.75rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #F0EAD6;
+      color: #2C241E;
+      border: 1px solid #8B7355;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+      box-shadow: 2px 2px 0px rgba(139, 115, 85, 0.3);
+    }
+    .map-room-label:hover {
+      background: #8B3A3A;
+      color: #F0EAD6;
+      border-color: #8B3A3A;
+    }
+    .map-room-label.timeline-active {
+      background: #2C241E; /* 墨色 */
+      color: #F0EAD6;
+      border-color: #2C241E;
+      box-shadow: 3px 3px 0px #8B7355;
+    }
+
+    .intro-bg {
+      /* 可以换成一张复古纹理图，这里用纯色加纹理代替 */
+      background-color: #F0EAD6; 
+      border-bottom: 4px double #8B7355;
+    }
+    
+    main p,
+    main li {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+  </style>
+
+  <style>
+    .artifact-modal {
+      position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+    }
+    .artifact-modal.active { display: flex; }
+    .artifact-modal-backdrop {
+      position: absolute; inset: 0; background: rgba(44, 36, 30, 0.85); /* 深褐色背景 */
+    }
+    .artifact-modal-content {
+      position: relative; max-width: 90vw; max-height: 90vh;
+      background: #F0EAD6; /* 羊皮纸 */
+      border: 4px double #8B7355; /* 双线金边 */
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      padding: 1rem; z-index: 1;
+    }
+    .artifact-modal-image-wrapper {
+      max-width: 80vw; max-height: 80vh; overflow: hidden;
+      border: 1px solid #8B7355; /* 图片内边框 */
+    }
+    .artifact-modal-image-wrapper img {
+      display: block; max-width: 100%; max-height: 80vh; object-fit: contain;
+    }
+    .artifact-modal-close {
+      position: absolute; top: -15px; right: -15px; font-size: 1.5rem; width: 30px; height: 30px;
+      line-height: 30px; text-align: center; background: #8B3A3A; color: #F0EAD6;
+      border: 1px solid #2C241E; cursor: pointer; border-radius: 50%;
+      font-family: serif;
+    }
+    .artifact-modal-close:hover { background: #2C241E; }
+  </style>
+</head>
+
+<body class="bg-vintage-paper text-vintage-ink font-sans scroll-smooth bg-paper-texture">
+
+  <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-vintage-ink text-vintage-paper border-b-4 border-double border-vintage-gold shadow-lg" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+      <a href="layout-1800-1900.html" class="text-2xl font-serif font-bold italic tracking-wide hover:text-vintage-gold transition-colors">
+        <i class="fa fa-university mr-2"></i>Porcelain Witness
+      </a>
+      
+      <div class="hidden md:flex space-x-8 items-center font-serif text-sm tracking-widest uppercase h-full">
+        <a href="layout-1800-1900.html" class="hover:text-vintage-gold transition-colors">Home</a>
+        <a href="1800-1900layout collection.html" class="hover:text-vintage-gold transition-colors">Collections</a>
+        
+        <div class="relative group h-full flex items-center cursor-pointer">
+          <span class="hover:text-vintage-gold transition-colors flex items-center gap-1">
+            EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+          </span>
+          <div class="nav-dropdown absolute top-full left-0 w-56 pt-4">
+            <div class="bg-vintage-paper border-4 double border-vintage-gold shadow-xl">
+              <a href="1800-1900 timeline web.html" class="block px-6 py-3 text-sm text-vintage-ink hover:text-vintage-red hover:bg-vintage-gold/10 transition-colors border-b border-vintage-gold/30 font-bold">Timeline Narrative</a>
+              <a href="1800-1900 technique narrative web.html" class="block px-6 py-3 text-sm text-vintage-ink hover:text-vintage-red hover:bg-vintage-gold/10 transition-colors border-b border-vintage-gold/30 font-bold">Craft Narrative</a>
+              <a href="1800-1900 culture narrative web.html" class="block px-6 py-3 text-sm text-vintage-ink hover:text-vintage-red hover:bg-vintage-gold/10 transition-colors font-bold">Culture Narrative</a>
+            </div>
+          </div>
+        </div>
+
+        <a href="1800-1900layout aboutus.html" class="hover:text-vintage-gold transition-colors">About Us</a>
+        <button id="layoutToggle" class="border border-vintage-gold px-3 py-1 text-xs hover:bg-vintage-gold hover:text-vintage-ink transition-colors flex items-center gap-2">
+          1800-1900 Style <i class="fa fa-chevron-down"></i>
+        </button>
+      </div>
+      
+      <button class="md:hidden text-vintage-paper text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+    <div class="md:hidden hidden bg-vintage-paper border-b-4 double border-vintage-gold absolute w-full z-50" id="mobileMenu">
+      <div class="container mx-auto px-4 py-6 flex flex-col space-y-4 font-serif font-bold uppercase tracking-widest text-vintage-ink">
+        <a href="layout-1800-1900.html" class="py-2 border-b border-vintage-gold/30 hover:text-vintage-red">Home</a>
+        <a href="1800-1900layout collection.html" class="py-2 border-b border-vintage-gold/30 hover:text-vintage-red">Collections</a>
+        
+        <div class="border-b border-vintage-gold/30 pb-2">
+          <span class="block py-2">Exhibition</span>
+          <div class="flex flex-col pl-6 space-y-3 mt-2 border-l-2 border-vintage-gold">
+            <a href="1800-1900 timeline web.html" class="text-sm normal-case hover:text-vintage-red italic">Timeline Narrative</a>
+            <a href="1800-1900 technique narrative web.html" class="text-sm normal-case hover:text-vintage-red italic">Craft Narrative</a>
+            <a href="1800-1900 culture narrative web.html" class="text-sm normal-case hover:text-vintage-red italic">Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="1800-1900layout aboutus.html" class="py-2 border-b border-vintage-gold/30 hover:text-vintage-red">About Us</a>
+        <button id="mobileLayoutToggle" class="py-2 text-left text-vintage-red">Choose Layout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout-panel" id="layoutPanel">
+    <div class="layout-close text-vintage-ink hover:text-vintage-red" id="layoutClose">
+      <i class="fa fa-times text-2xl"></i>
+    </div>
+    <h3 class="text-2xl font-serif font-bold text-vintage-ink mb-6 border-b border-vintage-gold pb-2 italic">Select an Era</h3>
+    
+    <div class="space-y-4">
+        <a href="layout-1500-1650.html" class="layout-btn">1500 ~ 1650 (Ming)</a>
+        <a href="layout-1650-1800.html" class="layout-btn">1650 ~ 1800 (High Qing)</a>
+        <a href="layout-1800-1900.html" class="layout-btn bg-vintage-ink text-vintage-paper border-vintage-ink">1800 ~ 1900 (Late Qing)</a>
+        <a href="layout-1900-1990.html" class="layout-btn">1900 ~ 1990 (Modern)</a>
+        <a href="layout-1990-2035.html" class="layout-btn">1990 ~ 2035 (Contemporary)</a>
+        <a href="layout-2035-future.html" class="layout-btn">2035 ~ Future</a>
+    </div>
+  </div>
+
+  <main class="pt-20 md:pt-24 pb-16">
+
+    <section id="exhibition3" class="intro-bg bg-paper-texture">
+      <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-16 md:py-24 text-center">
+        <p class="text-xs font-serif tracking-[0.3em] uppercase text-vintage-green mb-4 font-bold">
+          <span class="border-b border-vintage-green pb-1">Exhibition · Timeline Narrative</span>
+        </p>
+        <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-vintage-ink mb-6 leading-tight italic">
+          Porcelain Witness
+        </h1>
+        <div class="w-24 h-1 bg-vintage-red mx-auto mb-6"></div>
+        <p class="text-lg md:text-xl text-vintage-ink/80 max-w-4xl mx-auto leading-relaxed font-serif">
+          "Five Centuries of China and the World"
+        </p>
+        <p class="mt-4 text-sm md:text-base text-vintage-ink/70 max-w-3xl mx-auto leading-relaxed italic">
+          From early Ming voyages to the digital future, this timeline traces how porcelain recorded history in the language of clay, glaze, and pattern.
+        </p>
+      </div>
+    </section>
+    
+    <section class="">
+      <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-12">
+        <div class="grid md:grid-cols-[minmax(0,2.4fr)_minmax(0,4.6fr)] gap-8 items-stretch">
+
+          <div class="flex gap-4 h-[70vh] md:h-[75vh] lg:h-[80vh]">
+
+            <div class="flex-1 flex items-center justify-center">
+              <div class="map-room-wrapper bg-vintage-cream shadow-retro">
+                <img src="images/timeline-hex-map.jpg"
+                     alt="Floorplan of the timeline exhibition">
+
+                <button class="map-room-label" data-section-timeline="1" style="top:36%;left:50%;">Room I</button>
+                <button class="map-room-label" data-section-timeline="2" style="top:43%;left:25%;">Room II</button>
+                <button class="map-room-label" data-section-timeline="3" style="top:60%;left:32%;">Room III</button>
+                <button class="map-room-label" data-section-timeline="4" style="top:57%;left:75%;">Room IV</button>
+                <button class="map-room-label" data-section-timeline="5" style="top:50%;left:50%;">Room V</button>
+              </div>
+            </div>
+
+            <div class="w-12 flex items-stretch justify-center pt-8 pb-8">
+              <div class="timeline-column h-full flex flex-col items-center justify-between">
+                <div class="timeline-line"></div>
+
+                <button class="timeline-step timeline-active" data-section-timeline="1">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Ming Dynasty</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="2">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">High Qing</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="3">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Late Qing</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="4">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Modern Era</span>
+                </button>
+
+                <button class="timeline-step" data-section-timeline="5">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-year-label">Future</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-double-vintage bg-vintage-cream shadow-retro p-6 md:p-8 lg:p-10 flex flex-col h-[70vh] md:h-[75vh] lg:h-[80vh] ml-8 mt-4 relative">
+            <div class="absolute top-2 left-2 w-4 h-4 border-t border-l border-vintage-gold"></div>
+            <div class="absolute top-2 right-2 w-4 h-4 border-t border-r border-vintage-gold"></div>
+            <div class="absolute bottom-2 left-2 w-4 h-4 border-b border-l border-vintage-gold"></div>
+            <div class="absolute bottom-2 right-2 w-4 h-4 border-b border-r border-vintage-gold"></div>
+
+            <div class="flex items-center gap-3 text-xs tracking-widest uppercase text-vintage-gold mb-6 font-serif font-bold border-b border-vintage-gold/20 pb-2">
+              <span>Timeline Narrative</span>
+              <span>•</span>
+              <span>18 Objects</span>
+            </div>
+
+            <div class="section-scroll overflow-y-auto pr-4 text-sm md:text-base leading-relaxed space-y-10 text-vintage-ink">
+
+              <article class="section-article active-article" data-section-article="1">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red mb-4 italic">
+                  Room I: The Empire's Gaze
+                </h2>
+                <p class="mb-4 first-letter:text-3xl first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-vintage-gold">
+                  Between 1405 and 1433, the Yongle Emperor sent Zheng He on seven major voyages across the Indian Ocean. These expeditions combined imperial ambition with curiosity, bringing back new impressions of distant worlds.
+                </p>
+                <p class="mb-4">
+                  By the mid-sixteenth century, global trade transformed. Jingdezhen responded quickly: Blue-and-white porcelain rose to global popularity, absorbing elements of Islamic and European art.
+                </p>
+
+                <h3 class="font-serif font-bold text-lg text-vintage-ink mt-6 mb-2 border-b border-vintage-gold inline-block">Exhibits</h3>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm">
+                    <img src="images/item3.png" class="w-full h-full object-cover vintage-img">
+                  </div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm">
+                    <img src="images/item1.png" class="w-full h-full object-cover vintage-img">
+                  </div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm">
+                    <img src="images/item2.png" class="w-full h-full object-cover vintage-img">
+                  </div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="2">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red mb-4 italic">
+                  Room II: The Cosmos of the Court
+                </h2>
+                <p class="mb-4 first-letter:text-3xl first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-vintage-gold">
+                  The "High Qing" era (1662-1795) marked the height of absolute monarchy. Imperial kilns became extensions of the Emperor's will, projecting a vision of a universal empire.
+                </p>
+                <p class="mb-4">
+                  Jesuit missionaries introduced European enamelling techniques. Within the palace, these Western skills were deployed to strengthen the image of the ruler of "all under Heaven".
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item4.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item8.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item5.png" class="w-full h-full object-cover vintage-img"></div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="3">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red mb-4 italic">
+                  Room III: A Shift in the Wind
+                </h2>
+                <p class="mb-4 first-letter:text-3xl first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-vintage-gold">
+                  The First Opium War shattered isolation. As foreign influence grew, the Qing court's control weakened. A wealthy urban middle class emerged, hungry for new aesthetics.
+                </p>
+                <p class="mb-4">
+                  Porcelain entered middle-class homes. From snuff bottles to Republican narrative vases, ceramics recorded an urban culture defined by mobility and eclectic taste.
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item9.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item10.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item11.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item12.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item6.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item13.png" class="w-full h-full object-cover vintage-img"></div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="4">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red mb-4 italic">
+                  Room IV: The World's Echo
+                </h2>
+                <p class="mb-4 first-letter:text-3xl first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-vintage-gold">
+                  In 1978, China entered reform. Jingdezhen evolved into a vibrant creative hub. Porcelain became a medium to explore personal narratives and cultural memory.
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item14.JPEG" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item15.jpeg" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item7.jpeg" class="w-full h-full object-cover vintage-img"></div>
+                </div>
+              </article>
+
+              <article class="section-article" data-section-article="5">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red mb-4 italic">
+                  Room V: Prelude to the Future
+                </h2>
+                <p class="mb-4 first-letter:text-3xl first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-vintage-gold">
+                  In the era of Web3 and the metaverse, porcelain enters a radical transformation. Forms and symbolic meanings are encoded as verifiable digital assets (NFTs).
+                </p>
+                <div class="mt-4 grid grid-cols-3 gap-4">
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item16.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item17.png" class="w-full h-full object-cover vintage-img"></div>
+                  <div class="aspect-[3/4] border border-vintage-gold bg-vintage-paper p-1 shadow-sm"><img src="images/item18.png" class="w-full h-full object-cover vintage-img"></div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline-epilogue" class="mt-12 md:mt-16 border-t border-double-vintage bg-vintage-paper">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-10">
+        <h2 class="font-serif text-xl md:text-2xl font-semibold text-vintage-ink mb-3">
+          Timeline Epilogue · What Does Porcelain Remember?
+        </h2>
+        <p class="text-sm md:text-base text-vintage-ink/80 leading-relaxed mb-2 font-serif">
+          Walking through the five rooms of this timeline, visitors move from imperial voyages to treaty ports,
+          from imperial workshops to global studios, and finally into digital futures. At each step, porcelain
+          appears not as a passive backdrop, but as an active witness.
+        </p>
+        <p class="text-sm md:text-base text-vintage-ink/80 leading-relaxed font-serif">
+          The timeline is therefore not just a sequence of dates, but a way of asking how objects remember.
+          'Porcelain Witness' invites us to read the surface of each piece as a page in a much longer story.
+        </p>
+      </div>
+    </section>
+
+    <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 pb-4">
+      <p class="text-xs md:text-sm text-vintage-border text-center">
+        <a href="1800-1900layout collection.html" class="underline hover:text-vintage-red">
+          click here to see all the collections
+        </a>
+      </p>
+    </div>
+
+  </main>
+
+  <footer class="bg-vintage-ink text-vintage-paper py-12 border-t-4 border-double border-vintage-gold">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-8 md:mb-0">
+          <h3 class="text-2xl font-serif font-bold mb-2 italic">Porcelain Witness</h3>
+          <p class="text-vintage-gold">Five Centuries of China and the World</p>
+        </div>
+        
+      </div>
+      <div class="border-t border-vintage-gold/30 mt-8 pt-8 text-center text-vintage-gold/70">
+        <p>Authored by UNIBO DHDK. Members: Yuming Lian, Xinyi Guo, Yutong Li</p>
+      </div>
+    </div>
+  </footer>
+  <div class="artifact-modal" id="artifactModal" aria-hidden="true">
+    <div class="artifact-modal-backdrop"></div>
+    <div class="artifact-modal-content" role="dialog" aria-modal="true">
+      <button class="artifact-modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="artifact-modal-image-wrapper">
+        <img id="artifactModalImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const timelineButtons = document.querySelectorAll('[data-section-timeline]');
+      const articles = document.querySelectorAll('[data-section-article]');
+      const mapLabels = document.querySelectorAll('.map-room-label');
+
+      function setActiveSection(id) {
+        timelineButtons.forEach(btn => {
+          const active = btn.dataset.sectionTimeline === id;
+          btn.classList.toggle('timeline-active', active);
+        });
+        mapLabels.forEach(label => {
+          const active = label.dataset.sectionTimeline === id;
+          label.classList.toggle('timeline-active', active);
+        });
+        articles.forEach(article => {
+          const active = article.dataset.sectionArticle === id;
+          article.classList.toggle('active-article', active);
+        });
+      }
+
+      timelineButtons.forEach(btn => {
+        btn.addEventListener('click', () => setActiveSection(btn.dataset.sectionTimeline));
+      });
+
+      mapLabels.forEach(label => {
+        label.addEventListener('click', () => setActiveSection(label.dataset.sectionTimeline));
+      });
+
+      // 默认显示 Room 1
+      setActiveSection('1');
+    });
+  </script>
+
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+  const nav = document.getElementById('mainNav');
+  if (window.scrollY > 50) {
+    // 往下滚时变矮
+    nav.classList.remove('py-3');
+    nav.classList.add('py-2');
+  } else {
+    // 回到顶部时变高
+    nav.classList.add('py-3');
+    nav.classList.remove('py-2');
+  }
+});
+
+
+    // 移动端菜单切换
+    document.getElementById('menuBtn').addEventListener('click', function() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // 点击移动端菜单项关闭菜单
+    document.querySelectorAll('#mobileMenu a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+    });
+
+    // 滚动动画：监听元素进入/离开视图（支持反复触发）
+    function initScrollAnimations() {
+      const animatedElements = document.querySelectorAll('.animate-slide-in');
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { 
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+
+      animatedElements.forEach(element => {
+        observer.observe(element);
+      });
+    }
+
+    // 图片加载动画 + 滑块初始化 + 滚动动画 + layout 面板
+    document.addEventListener('DOMContentLoaded', function() {
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+        img.onload = function() {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+        if (img.complete) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+      });
+
+      // 初始化滑块（本页没有 slider，会自动跳过）
+      for (let i = 1; i <= 3; i++) {
+        initSlider(i);
+      }
+
+      // 初始化滚动动画
+      initScrollAnimations();
+
+      // 年代布局面板切换逻辑
+      const layoutToggle = document.getElementById('layoutToggle');
+      const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+      const layoutPanel = document.getElementById('layoutPanel');
+      const layoutClose = document.getElementById('layoutClose');
+
+      layoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+      });
+      mobileLayoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+      layoutClose.addEventListener('click', function() {
+        layoutPanel.classList.remove('active');
+      });
+    });
+
+    // 滑块初始化函数（如果页面没有对应 id，会直接 return，不报错）
+    function initSlider(sliderId) {
+      const slidesContainer = document.getElementById(`slider${sliderId}`);
+      if (!slidesContainer) return; 
+      const slides = slidesContainer.querySelectorAll('.slide');
+      const descriptions = document.querySelectorAll(`#craft${sliderId}Descriptions .craft-description`);
+      const dots = document.querySelectorAll(`.slide-dot[data-slider="${sliderId}"]`);
+      const prevBtn = document.querySelector(`.slide-arrow-left[data-slider="${sliderId}"]`);
+      const nextBtn = document.querySelector(`.slide-arrow-right[data-slider="${sliderId}"]`);
+      let currentIndex = 0;
+      const totalSlides = slides.length;
+      let slideInterval;
+
+      function updateSlide(index) {
+        descriptions.forEach((desc, i) => {
+          if (i === index) {
+            desc.classList.remove('hidden');
+            desc.classList.add('active');
+          } else {
+            desc.classList.add('hidden');
+            desc.classList.remove('active');
+          }
+        });
+        slidesContainer.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((dot, i) => {
+          if (i === index) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+        currentIndex = index;
+      }
+
+      if(nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            let newIndex = currentIndex + 1;
+            if (newIndex >= totalSlides) newIndex = 0;
+            updateSlide(newIndex);
+        });
+      }
+
+      if(prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            let newIndex = currentIndex - 1;
+            if (newIndex < 0) newIndex = totalSlides - 1;
+            updateSlide(newIndex);
+        });
+      }
+
+      dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          const index = parseInt(dot.dataset.index);
+          updateSlide(index);
+        });
+      });
+
+      let touchStartX = 0;
+      let touchEndX = 0;
+      slidesContainer.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, false);
+      slidesContainer.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const swipeThreshold = 50;
+        if (touchEndX - touchStartX > swipeThreshold) prevBtn.click();
+        else if (touchStartX - touchEndX > swipeThreshold) nextBtn.click();
+      }, false);
+
+      function startAutoPlay() {
+        if (!nextBtn) return;
+        slideInterval = setInterval(() => {
+          nextBtn.click();
+        }, 5000);
+      }
+      startAutoPlay();
+
+      slidesContainer.addEventListener('mouseenter', () => {
+        clearInterval(slideInterval);
+      });
+      slidesContainer.addEventListener('mouseleave', () => {
+        startAutoPlay();
+      });
+    }
+  </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // 选中 18 张文物图片（src 以 images/item 开头）
+        const artifactImgs = document.querySelectorAll('img[src^="images/item"]');
+        const modal = document.getElementById('artifactModal');
+        const modalImg = document.getElementById('artifactModalImage');
+        const backdrop = modal ? modal.querySelector('.artifact-modal-backdrop') : null;
+        const closeBtn = modal ? modal.querySelector('.artifact-modal-close') : null;
+  
+        if (!artifactImgs.length || !modal || !modalImg) return;
+  
+        function openModal(src, alt) {
+          modalImg.src = src;
+          modalImg.alt = alt || '';
+          modal.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        }
+  
+        function closeModal() {
+          modal.classList.remove('active');
+          modalImg.src = '';
+          document.body.style.overflow = '';
+        }
+  
+        // 给每一张文物图片外层容器加 overlay 和点击事件
+        artifactImgs.forEach(function (img) {
+          const wrapper = img.parentElement;
+          if (!wrapper) return;
+  
+          // 只通过 JS 添加 class，不改你原本的 HTML
+          wrapper.classList.add('artifact-image-wrapper');
+  
+          const overlay = document.createElement('div');
+          overlay.className = 'artifact-overlay';
+          overlay.textContent = 'see more';
+          wrapper.appendChild(overlay);
+  
+          // 点击整块图片区域，打开弹窗
+          wrapper.addEventListener('click', function () {
+            openModal(img.getAttribute('src'), img.getAttribute('alt'));
+          });
+        });
+  
+        // 关闭弹窗：点击背景、点击叉号、按 ESC
+        if (backdrop) {
+          backdrop.addEventListener('click', closeModal);
+        }
+        if (closeBtn) {
+          closeBtn.addEventListener('click', closeModal);
+        }
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+          }
+        });
+      });
+    </script>
+  
+
+</body>
+</html>

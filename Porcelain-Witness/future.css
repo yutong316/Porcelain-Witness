@@ -1,0 +1,384 @@
+/* =========================================================
+   FUTURE 2035 THEME — MASTER STYLESHEET
+   Neo-Futurism · Hologram · Glassmorphism · Cyber Fluidity
+========================================================= */
+
+/* 色板 */
+:root {
+    --neon-cyan: #00FFD1;
+    --neon-blue: #00A3FF;
+    --neon-purple: #7B2FFF;
+    --neon-pink: #F70FFF;
+    --deep-space: #050B18;
+    --obsidian: #0a0a0f;
+}
+
+/* 全局背景 */
+.future-body {
+    background: radial-gradient(circle at 20% 30%,
+        rgba(0,255,209,0.10),
+        transparent 60%
+    ), var(--deep-space);
+    color: white;
+    font-family: "Inter", sans-serif;
+    overflow-x: hidden;
+}
+
+/* 全息文字 */
+.holo-text {
+    background: linear-gradient(120deg,
+        var(--neon-cyan),
+        var(--neon-purple),
+        var(--neon-pink)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow:
+        0 0 25px rgba(123,47,255,0.4),
+        0 0 45px rgba(0,255,209,0.3);
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+.future-nav {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.future-nav-link {
+    color: rgba(255,255,255,0.85);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    transition: all .25s ease;
+}
+
+.future-nav-link:hover {
+    color: white;
+    text-shadow: 0 0 12px var(--neon-cyan);
+}
+
+/* Mobile nav */
+.future-mobile-link {
+    display: block;
+    padding: .8rem 0;
+    color: rgba(255,255,255,0.8);
+}
+
+.future-mobile-link:hover {
+    color: var(--neon-cyan);
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.future-btn-glow {
+    background: linear-gradient(120deg,
+        var(--neon-blue),
+        var(--neon-purple)
+    );
+    box-shadow:
+        0 0 20px rgba(0,163,255,0.4),
+        0 0 40px rgba(123,47,255,0.3);
+    transition: all 0.25s ease;
+}
+
+.future-btn-glow:hover {
+    transform: scale(1.05);
+    box-shadow:
+        0 0 35px rgba(0,255,209,0.6),
+        0 0 60px rgba(247,15,255,0.4);
+}
+
+.future-btn-outline {
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: .9rem 1.9rem;
+    border-radius: 999px;
+    color: white;
+    letter-spacing: .12em;
+    transition: all .25s ease;
+}
+
+.future-btn-outline:hover {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 12px var(--neon-cyan);
+    color: var(--neon-cyan);
+}
+
+/* =========================================================
+   PANELS + CARDS
+========================================================= */
+
+.future-panel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(22px);
+    border-radius: 24px;
+    box-shadow:
+        0 0 30px rgba(0,255,209,0.08),
+        inset 0 0 40px rgba(255,255,255,0.03);
+}
+
+.future-slider-panel {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(18px);
+    border-radius: 24px;
+    position: relative;
+}
+
+/* =========================================================
+   SECTION TITLES
+========================================================= */
+
+.future-tag {
+    font-size: .85rem;
+    color: var(--neon-cyan);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.future-section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: white;
+    font-weight: 600;
+    text-shadow: 0 0 18px rgba(0,255,209,0.25);
+}
+
+.future-paragraph {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.1rem;
+    line-height: 1.75;
+}
+
+/* 子卡片（切换文本） */
+.future-subcard {
+    background: rgba(255,255,255,0.05);
+    padding: 1.2rem 1.4rem;
+    border-left: 3px solid var(--neon-purple);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    transition: all .35s ease;
+}
+
+.future-subcard.active {
+    border-left-color: var(--neon-cyan);
+    background: rgba(0,255,209,0.12);
+}
+
+.future-subtitle {
+    font-size: 1.2rem;
+    color: var(--neon-cyan);
+}
+
+.future-subtext {
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6;
+}
+
+/* =========================================================
+   SLIDER
+========================================================= */
+
+.slider {
+    display: flex;
+    width: 100%;
+    transition: transform .6s cubic-bezier(.25,.8,.25,1);
+}
+
+.slide {
+    min-width: 100%;
+}
+
+.slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 箭头 */
+.future-slide-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 55px;
+    height: 55px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    cursor: pointer;
+    transition: all .25s ease;
+    z-index: 20;
+}
+
+.future-slide-arrow:hover {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 15px var(--neon-cyan);
+}
+
+.future-slide-arrow.left { left: 20px; }
+.future-slide-arrow.right { right: 20px; }
+
+/* dot */
+.future-dots {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.future-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+.future-dot.active {
+    background: var(--neon-cyan);
+    box-shadow: 0 0 10px var(--neon-cyan);
+    transform: scale(1.2);
+}
+
+/* =========================================================
+   HOLOGRAM ORB (Hero Ball)
+========================================================= */
+
+.hologram-orb {
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(123,47,255,0.45),
+        rgba(0,255,209,0.22),
+        rgba(0,0,0,0)
+    );
+    border-radius: 999px;
+    filter: blur(40px);
+    mix-blend-mode: screen;
+    animation: orb-float 12s ease-in-out infinite alternate,
+               orb-glow 6s ease-in-out infinite;
+}
+
+@keyframes orb-float {
+    0% { transform: translateY(-20px) scale(.95); }
+    100% { transform: translateY(20px) scale(1.05); }
+}
+
+@keyframes orb-glow {
+    0% { filter: blur(30px); opacity: .5; }
+    100% { filter: blur(70px); opacity: .9; }
+}
+
+/* =========================================================
+   ENTRANCE MOTION
+========================================================= */
+
+.future-fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1.2s cubic-bezier(.25,.8,.25,1);
+}
+
+.future-fade-in.future-fade-in-active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================================
+   NEON BREATHING
+========================================================= */
+
+@keyframes neon-breath {
+    0% { box-shadow: 0 0 15px rgba(0,255,209,0.4); }
+    50% { box-shadow: 0 0 35px rgba(123,47,255,0.6); }
+    100% { box-shadow: 0 0 15px rgba(0,255,209,0.4); }
+}
+
+.neon-breath {
+    animation: neon-breath 4s infinite ease-in-out;
+}
+
+/* =========================================================
+   ENERGY RIPPLE (Button)
+========================================================= */
+
+@keyframes ripple {
+    0% { transform: scale(1); filter: brightness(1); }
+    100% { transform: scale(1.15); filter: brightness(1.6); }
+}
+
+.future-btn-glow:active {
+    animation: ripple .5s ease-out;
+}
+
+/* =========================================================
+   LASER LINE
+========================================================= */
+
+.laser-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent,
+        var(--neon-cyan),
+        var(--neon-purple),
+        transparent
+    );
+    animation: laser-move 6s linear infinite;
+    filter: drop-shadow(0 0 6px var(--neon-purple));
+}
+
+@keyframes laser-move {
+    0% { transform: translateX(-20%); opacity: .5; }
+    100% { transform: translateX(20%); opacity: 1; }
+}
+
+/* ===================== IMPORTANT FIX ===================== */
+/* future 背景 Canvas 必须固定定位，避免占据页面高度 */
+#bgCanvas {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: -10 !important;
+    pointer-events: none !important;
+    display: block !important;
+}
+/* ===== FUTURE LASER SCAN LINE ===== */
+.future-scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(0,255,209,0.9),
+        rgba(123,47,255,0.9),
+        transparent
+    );
+    filter: blur(2px);
+    animation: scan-move 6s linear infinite;
+    pointer-events: none;
+    z-index: 50;
+}
+
+@keyframes scan-move {
+    0%   { transform: translateY(0); opacity: .5; }
+    50%  { opacity: 1; }
+    100% { transform: translateY(100vh); opacity: .2; }
+}

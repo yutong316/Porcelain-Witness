@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Porcelain Witness · Future 2035 Edition</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome（导航 & 箭头图标） -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 未来风外部 CSS -->
+    <link rel="stylesheet" href="future.css" />
+
+    <!-- 背景动画 -->
+    <script defer src="future-bg.js"></script>
+
+    <!-- 字体：未来 Sci-Fi（Orbitron + Exo 2） -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="future-body relative overflow-x-hidden">
+
+    <!-- ===== 背景永远在最底层，不会覆盖内容 ===== -->
+    <canvas id="bgCanvas"
+        class="fixed inset-0 w-full h-full pointer-events-none"
+        style="z-index:-999 !important;">
+    </canvas>
+
+    <!-- ====================  FUTURE NAV  ==================== -->
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300" id="mainNav">
+        <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+            <!-- LOGO 作为 HOME，指向未来首页 layout-2035-future.html -->
+            <a href="layout-2035-future.html"
+               class="text-2xl font-serif font-bold text-ceramic-white text-shadow">
+                Porcelain Witness
+            </a>
+
+            <!-- DESKTOP NAV -->
+            <div class="hidden md:flex space-x-8 items-center h-full">
+                <!-- HOME → 未来首页 -->
+                <a href="layout-2035-future.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">
+                    HOME
+                </a>
+
+                <!-- COLLECTIONS → future-collections.html -->
+                <a href="future-collections.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">
+                    COLLECTIONS
+                </a>
+
+                <!-- EXHIBITION DROPDOWN（链接全部 future- 前缀） -->
+                <div class="relative group h-full flex items-center cursor-pointer">
+                    <span class="text-ceramic-white hover:text-ceramic-lightgray transition-colors flex items-center gap-1">
+                        EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+                    </span>
+                    <div class="nav-dropdown absolute top-full left-0 w-56 bg-ceramic-black/95 backdrop-blur-md shadow-2xl rounded-sm pt-2 overflow-hidden border-t-2 border-ceramic-white/20">
+                        <a href="future-timeline.html"
+                           class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">
+                            Timeline Narrative
+                        </a>
+                        <a href="future-technique.html"
+                           class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">
+                            Craft Narrative
+                        </a>
+                        <a href="future-culture.html"
+                           class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors">
+                            Culture Narrative
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ABOUT → future-about.html -->
+                <a href="future-about.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">
+                    ABOUT US
+                </a>
+
+                <!-- 布局切换按钮，保持原来的 JS 钩子 -->
+                <button id="layoutToggle"
+                        class="text-ceramic-white hover:text-ceramic-lightgray transition-colors flex items-center gap-2">
+                    Choose Your Layout <i class="fa fa-chevron-down text-xs"></i>
+                </button>
+            </div>
+
+            <!-- MOBILE MENU BUTTON（id 修正为 mobileMenuBtn，和 JS 对齐） -->
+            <button class="md:hidden text-ceramic-white text-2xl" id="mobileMenuBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- MOBILE MENU -->
+        <div class="md:hidden hidden bg-ceramic-black/95 absolute w-full" id="mobileMenu">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="layout-2035-future.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">
+                    HOME
+                </a>
+                <a href="future-collections.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">
+                    COLLECTIONS
+                </a>
+
+                <div class="border-b border-ceramic-gray/30 pb-2">
+                    <span class="text-ceramic-white block py-2 font-medium">EXHIBITION</span>
+                    <div class="flex flex-col pl-4 space-y-2 mt-1">
+                        <a href="future-timeline.html"
+                           class="text-ceramic-gray text-sm hover:text-ceramic-white">
+                            Timeline Narrative
+                        </a>
+                        <a href="future-technique.html"
+                           class="text-ceramic-gray text-sm hover:text-ceramic-white">
+                            Craft Narrative
+                        </a>
+                        <a href="future-culture.html"
+                           class="text-ceramic-gray text-sm hover:text-ceramic-white">
+                            Culture Narrative
+                        </a>
+                    </div>
+                </div>
+
+                <a href="future-about.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">
+                    ABOUT US
+                </a>
+
+                <button id="mobileLayoutToggle"
+                        class="text-ceramic-white py-2 border-b border-ceramic-gray/30 text-left w-full">
+                    Choose Your Layout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================== FUTURE LAYOUT PANEL ================== -->
+    <div class="layout-panel fixed top-0 right-0 w-[380px] h-screen 
+                bg-black/60 backdrop-blur-2xl border-l border-white/10 
+                z-[9999] p-8 overflow-y-auto transform translate-x-full 
+                transition-transform duration-300" 
+         id="layoutPanel">
+
+        <!-- Close Button -->
+        <button id="layoutClose" class="absolute top-6 right-6 text-white text-xl">
+            <i class="fa fa-times"></i>
+        </button>
+
+        <h3 class="text-white text-2xl tracking-widest mb-6 holo-text">
+            CHOOSE YOUR LAYOUT
+        </h3>
+
+        <p class="text-white/60 text-sm leading-relaxed mb-8">
+            Switch between historical, modern, and futuristic designs.
+            All layouts keep the same content but transform the visual experience.
+        </p>
+
+        <!-- Layout buttons：这里仍然是各时代 layout 页面，不动文件名 -->
+        <div class="space-y-6">
+            <a href="layout-1500-1650.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1500–1650 · Early Ming Style
+            </a>
+
+            <a href="layout-1650-1800.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1650–1800 · Color Technique Era
+            </a>
+
+            <a href="layout-1800-1900.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1800–1900 · Late Qing Style
+            </a>
+
+            <a href="layout-1900-1990.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1900–1990 · Modern Industrial
+            </a>
+
+            <a href="layout-1990-2035.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1990–2035 · Contemporary
+            </a>
+
+            <a href="layout-2035-future.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                2035+ · FUTURE MODE
+            </a>
+        </div>
+    </div>
+
+    <!-- ====================  HERO SECTION (保持 future 视觉) ==================== -->
+    <header class="relative h-screen w-full flex items-center justify-center text-center px-6 z-[10]">
+
+        <!-- 全息发光球体在底层 -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none"
+             style="z-index:-50 !important;">
+            <div class="w-[60vw] h-[60vw] max-w-[850px] max-h-[850px] 
+                        hologram-orb opacity-60"></div>
+        </div>
+
+        <!-- 主标题区 -->
+        <div class="relative z-[50] max-w-4xl mx-auto">
+            <h1 class="text-white text-[clamp(2.8rem,7vw,6rem)] font-medium
+                       tracking-[0.18em] holo-text drop-shadow-2xl mb-6">
+                PORCELAIN WITNESS
+            </h1>
+
+            <p class="text-white/80 text-[clamp(1.2rem,3vw,1.8rem)] leading-relaxed mb-10">
+                Five Centuries of China and the World · Future 2035 Edition
+            </p>
+
+            <a href="#exhibition3" 
+               class="future-btn-glow px-10 py-4 rounded-full text-white tracking-wide text-lg">
+                Start the Journey
+            </a>
+        </div>
+
+        <!-- 滚动提示 -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-white animate-bounce z-[50]">
+            <i class="fa fa-angle-double-down text-4xl"></i>
+        </div>
+    </header>
+    <!-- 下面开始接 Section 1（exhibition3），我在下一步帮你换成 1990 结构 + future 皮肤 -->
+
+    <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Porcelain Witness · Future 2035 Edition</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome（导航 & 箭头图标） -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 未来风外部 CSS -->
+    <link rel="stylesheet" href="future.css" />
+
+    <!-- 背景动画 -->
+    <script defer src="future-bg.js"></script>
+
+    <!-- 字体：未来 Sci-Fi（Orbitron + Exo 2） -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="future-body relative overflow-x-hidden">
+
+    <!-- ===== 背景永远在最底层，不会覆盖内容 ===== -->
+    <canvas id="bgCanvas"
+        class="fixed inset-0 w-full h-full pointer-events-none"
+        style="z-index:-999 !important;">
+    </canvas>
+
+    <!-- ====================  FUTURE NAV  ==================== -->
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300" id="mainNav">
+        <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+            <!-- LOGO 作为 HOME，指向未来首页 layout-2035-future.html -->
+            <a href="layout-2035-future.html"
+               class="text-2xl font-serif font-bold text-ceramic-white text-shadow">
+                Porcelain Witness
+            </a>
+
+            <!-- DESKTOP NAV -->
+            <div class="hidden md:flex space-x-8 items-center h-full">
+                <!-- HOME → 未来首页 -->
+                <a href="layout-2035-future.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">
+                    HOME
+                </a>
+
+                <!-- COLLECTIONS → future-collections.html -->
+                <a href="future-collections.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">
+                    COLLECTIONS
+                </a>
+
+                <!-- EXHIBITION DROPDOWN（链接全部 future- 前缀） -->
+                <div class="relative group h-full flex items-center cursor-pointer">
+                    <span class="text-ceramic-white hover:text-ceramic-lightgray transition-colors flex items-center gap-1">
+                        EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+                    </span>
+                    <div class="nav-dropdown absolute top-full left-0 w-56 bg-ceramic-black/95 backdrop-blur-md shadow-2xl rounded-sm pt-2 overflow-hidden border-t-2 border-ceramic-white/20">
+                        <a href="future-timeline.html"
+                           class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">
+                            Timeline Narrative
+                        </a>
+                        <a href="future-technique.html"
+                           class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors border-b border-gray-700/30">
+                            Craft Narrative
+                        </a>
+                        <a href="future-culture.html"
+                           class="block px-6 py-3 text-sm text-ceramic-white hover:bg-white/10 hover:text-white transition-colors">
+                            Culture Narrative
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ABOUT → future-about.html -->
+                <a href="future-about.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray transition-colors">
+                    ABOUT US
+                </a>
+
+                <!-- 布局切换按钮，保持原来的 JS 钩子 -->
+                <button id="layoutToggle"
+                        class="text-ceramic-white hover:text-ceramic-lightgray transition-colors flex items-center gap-2">
+                    Choose Your Layout <i class="fa fa-chevron-down text-xs"></i>
+                </button>
+            </div>
+
+            <!-- MOBILE MENU BUTTON（id 修正为 mobileMenuBtn，和 JS 对齐） -->
+            <button class="md:hidden text-ceramic-white text-2xl" id="mobileMenuBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- MOBILE MENU -->
+        <div class="md:hidden hidden bg-ceramic-black/95 absolute w-full" id="mobileMenu">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="layout-2035-future.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">
+                    HOME
+                </a>
+                <a href="future-collections.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">
+                    COLLECTIONS
+                </a>
+
+                <div class="border-b border-ceramic-gray/30 pb-2">
+                    <span class="text-ceramic-white block py-2 font-medium">EXHIBITION</span>
+                    <div class="flex flex-col pl-4 space-y-2 mt-1">
+                        <a href="future-timeline.html"
+                           class="text-ceramic-gray text-sm hover:text-ceramic-white">
+                            Timeline Narrative
+                        </a>
+                        <a href="future-technique.html"
+                           class="text-ceramic-gray text-sm hover:text-ceramic-white">
+                            Craft Narrative
+                        </a>
+                        <a href="future-culture.html"
+                           class="text-ceramic-gray text-sm hover:text-ceramic-white">
+                            Culture Narrative
+                        </a>
+                    </div>
+                </div>
+
+                <a href="future-about.html"
+                   class="text-ceramic-white hover:text-ceramic-lightgray py-2 border-b border-ceramic-gray/30">
+                    ABOUT US
+                </a>
+
+                <button id="mobileLayoutToggle"
+                        class="text-ceramic-white py-2 border-b border-ceramic-gray/30 text-left w-full">
+                    Choose Your Layout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================== FUTURE LAYOUT PANEL ================== -->
+    <div class="layout-panel fixed top-0 right-0 w-[380px] h-screen 
+                bg-black/60 backdrop-blur-2xl border-l border-white/10 
+                z-[9999] p-8 overflow-y-auto transform translate-x-full 
+                transition-transform duration-300" 
+         id="layoutPanel">
+
+        <!-- Close Button -->
+        <button id="layoutClose" class="absolute top-6 right-6 text-white text-xl">
+            <i class="fa fa-times"></i>
+        </button>
+
+        <h3 class="text-white text-2xl tracking-widest mb-6 holo-text">
+            CHOOSE YOUR LAYOUT
+        </h3>
+
+        <p class="text-white/60 text-sm leading-relaxed mb-8">
+            Switch between historical, modern, and futuristic designs.
+            All layouts keep the same content but transform the visual experience.
+        </p>
+
+        <!-- Layout buttons：这里仍然是各时代 layout 页面，不动文件名 -->
+        <div class="space-y-6">
+            <a href="layout-1500-1650.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1500–1650 · Early Ming Style
+            </a>
+
+            <a href="layout-1650-1800.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1650–1800 · Color Technique Era
+            </a>
+
+            <a href="layout-1800-1900.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1800–1900 · Late Qing Style
+            </a>
+
+            <a href="layout-1900-1990.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1900–1990 · Modern Industrial
+            </a>
+
+            <a href="layout-1990-2035.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                1990–2035 · Contemporary
+            </a>
+
+            <a href="layout-2035-future.html" 
+               class="block future-btn-glow w-full text-left px-6 py-4 rounded-xl">
+                2035+ · FUTURE MODE
+            </a>
+        </div>
+    </div>
+
+    <!-- ====================  HERO SECTION (保持 future 视觉) ==================== -->
+    <header class="relative h-screen w-full flex items-center justify-center text-center px-6 z-[10]">
+
+        <!-- 全息发光球体在底层 -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none"
+             style="z-index:-50 !important;">
+            <div class="w-[60vw] h-[60vw] max-w-[850px] max-h-[850px] 
+                        hologram-orb opacity-60"></div>
+        </div>
+
+        <!-- 主标题区 -->
+        <div class="relative z-[50] max-w-4xl mx-auto">
+            <h1 class="text-white text-[clamp(2.8rem,7vw,6rem)] font-medium
+                       tracking-[0.18em] holo-text drop-shadow-2xl mb-6">
+                PORCELAIN WITNESS
+            </h1>
+
+            <p class="text-white/80 text-[clamp(1.2rem,3vw,1.8rem)] leading-relaxed mb-10">
+                Five Centuries of China and the World · Future 2035 Edition
+            </p>
+
+            <a href="#exhibition3" 
+               class="future-btn-glow px-10 py-4 rounded-full text-white tracking-wide text-lg">
+                Start the Journey
+            </a>
+        </div>
+
+        <!-- 滚动提示 -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-white animate-bounce z-[50]">
+            <i class="fa fa-angle-double-down text-4xl"></i>
+        </div>
+    </header>
+    <!-- 下面开始接 Section 1（exhibition3），我在下一步帮你换成 1990 结构 + future 皮肤 -->
+<!-- ========================================================= -->
+<!-- SECTION 1 · HISTORICAL TIMELINE — 结构保持 1990 版、皮肤改为未来 -->
+<!-- ========================================================= -->
+
+<section id="exhibition3" class="relative py-40 px-6 future-section z-[20]">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+
+        <!-- 左侧文字内容 -->
+        <div class="future-panel p-10 rounded-3xl relative z-[30]">
+
+            <span class="future-tag">HISTORICAL TIMELINE</span>
+
+            <h2 class="future-section-title mt-4 mb-6">
+                Porcelain Witness: Five Centuries of China and the World
+            </h2>
+
+            <p class="future-paragraph mb-10">
+                Porcelain is quiet yet powerful—not just art, but a witness to history.<br><br>
+                For five centuries, Jingdezhen’s kilns have glowed on. Its porcelain,
+                carried across oceans, entered palaces, ports, and homes alike, bearing
+                traces of power, curiosity, desire, and exchange.<br><br>
+                This exhibition uses these pieces to trace China’s global ties over 500 years:
+                from maritime routes to imperial rise and fall, from trade shifts to modern
+                questions of culture and globalization.<br><br>
+                Through these understated works, we see a world in motion—and how porcelain
+                both recorded and shaped it.
+            </p>
+
+            <!-- 五段内容切换（同步 slider） -->
+            <div id="craft3Descriptions" class="space-y-8 relative z-[30]">
+
+                <div class="future-subcard active">
+                    <h3 class="future-subtitle">
+                        Section 1 · The Empire's Gaze: Tributes, Trade, and the Age of Silver (Ming)
+                    </h3>
+                    <p class="future-subtext">
+                        Classical literati landscapes shrink from scrolls
+                        into the palm of one’s hand. The bottle expresses
+                        the gentry's yearning for inner peace during turbulent times.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Section 2 · The Cosmos of the Court: Absolute Monarchy and the West (High Qing)
+                    </h3>
+                    <p class="future-subtext">
+                        The “High Qing” marked the apex of China’s absolute monarchy.
+                        Porcelain expressed imperial taste, political order,
+                        and a universal vision of empire.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Section 3 · A Shift in the Wind: The Twilight of Empire (Late Qing)
+                    </h3>
+                    <p class="future-subtext">
+                        Treaty ports ended centuries of isolation.
+                        China entered a modern world shaped by Western power and global trade.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Section 4 · The World’s Echo: Opening & Reform (Modern)
+                    </h3>
+                    <p class="future-subtext">
+                        Reform and Opening transformed Jingdezhen into a cosmopolitan
+                        creative hub, especially after WTO entry in 2001.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Section 5 · Prelude to the Future: The Digital Wave
+                    </h3>
+                    <p class="future-subtext">
+                        Porcelain becomes a digital cultural organism,
+                        entering virtual futures as a new heritage form.
+                    </p>
+                </div>
+            </div>
+
+            <a href="#exhibition1" class="future-btn-outline inline-flex items-center mt-10">
+                Step to the next narrative
+                <i class="fa fa-long-arrow-right ml-3"></i>
+            </a>
+
+        </div>
+
+        <!-- 右侧图片滑块：结构保留 1990 版、换未来皮肤 -->
+        <div class="future-slider-panel rounded-3xl overflow-hidden shadow-[0_0_40px_rgba(0,255,209,0.15)]
+                    relative z-[30]">
+
+            <div class="slider" id="slider3">
+                <div class="slide">
+                    <img src="https://picsum.photos/id/260/600/600" class="slide-img" />
+                </div>
+                <div class="slide">
+                    <img src="https://picsum.photos/id/262/600/600" class="slide-img" />
+                </div>
+                <div class="slide">
+                    <img src="https://picsum.photos/id/264/600/600" class="slide-img" />
+                </div>
+                <div class="slide">
+                    <img src="https://picsum.photos/id/266/600/600" class="slide-img" />
+                </div>
+                <div class="slide">
+                    <img src="https://picsum.photos/id/268/600/600" class="slide-img" />
+                </div>
+            </div>
+
+            <!-- 左右箭头 -->
+            <button class="future-slide-arrow left" data-slider="3">
+                <i class="fa fa-angle-left text-3xl"></i>
+            </button>
+            <button class="future-slide-arrow right" data-slider="3">
+                <i class="fa fa-angle-right text-3xl"></i>
+            </button>
+
+            <!-- dot 切换 -->
+            <div class="future-dots">
+                <span class="future-dot active" data-slider="3" data-index="0"></span>
+                <span class="future-dot" data-slider="3" data-index="1"></span>
+                <span class="future-dot" data-slider="3" data-index="2"></span>
+                <span class="future-dot" data-slider="3" data-index="3"></span>
+                <span class="future-dot" data-slider="3" data-index="4"></span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- ========================================================= -->
+<!-- SECTION 2 · CRAFT TECHNOLOGY — 结构保持 1990 版、皮肤改未来 -->
+<!-- ========================================================= -->
+
+<section id="exhibition1" class="relative py-40 px-6 future-section z-[20]">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+
+        <!-- 左侧文字 -->
+        <div class="future-panel p-10 rounded-3xl relative z-[30]">
+
+            <span class="future-tag">CRAFT TECHNOLOGY</span>
+
+            <h2 class="future-section-title mt-4 mb-6">
+                The Soul of Craft: Seven Centuries of Jingdezhen’s Technical Artistry
+            </h2>
+
+            <p class="future-paragraph mb-10">
+                This exhibition returns to the essence of ceramic art: the making itself.
+                Through seven pivotal techniques, it traces how generations of artisans 
+                transformed clay and fire into enduring artistry.
+            </p>
+
+            <!-- 文本 1–4 段切换（结构完全保留） -->
+            <div id="craft1Descriptions" class="space-y-8 relative z-[30]">
+
+                <div class="future-subcard active">
+                    <h3 class="future-subtitle">Foundation: Cobalt and Underglaze Blue</h3>
+                    <p class="future-subtext">
+                        Underglaze blue became the signature of Jingdezhen porcelain,
+                        with cobalt pigment introduced from Persia.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        The Birth of Doucai: Dialogue Between Underglaze & Overglaze
+                    </h3>
+                    <p class="future-subtext">
+                        Doucai fused two painting systems into a new luminous harmony.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        The Flourishing of Wucai: Independence of Overglaze Colour
+                    </h3>
+                    <p class="future-subtext">
+                        Bright pigments achieved unprecedented saturation.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Falangcai: A Royal Technology of Western Origin
+                    </h3>
+                    <p class="future-subtext">
+                        Imported pigments from Europe produced court-level artistry.
+                    </p>
+                </div>
+            </div>
+
+            <a href="#exhibition2" class="future-btn-outline inline-flex items-center mt-10">
+                Step to the next narrative
+                <i class="fa fa-long-arrow-right ml-3"></i>
+            </a>
+
+        </div>
+
+        <!-- 右侧 slider -->
+        <div class="future-slider-panel rounded-3xl overflow-hidden 
+                    shadow-[0_0_40px_rgba(0,255,209,0.15)] relative z-[30]">
+
+            <div class="slider" id="slider1">
+
+                <div class="slide">
+                    <img src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/f5f92046f8c841c89a5d926d4e3cc8d1.png" 
+                         class="slide-img" />
+                </div>
+
+                <div class="slide">
+                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/9fd1136edc2847929acccd383f11f11b.png" 
+                         class="slide-img" />
+                </div>
+
+                <div class="slide">
+                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/d0c797dcf4994121897a8d46518bb707.png" 
+                         class="slide-img" />
+                </div>
+
+                <div class="slide">
+                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e7fbb88cf2ea46f299c6d05bef3ff7c7.png" 
+                         class="slide-img" />
+                </div>
+            </div>
+
+            <!-- slider controls -->
+            <button class="future-slide-arrow left" data-slider="1">
+                <i class="fa fa-angle-left text-3xl"></i>
+            </button>
+            <button class="future-slide-arrow right" data-slider="1">
+                <i class="fa fa-angle-right text-3xl"></i>
+            </button>
+
+            <div class="future-dots">
+                <span class="future-dot active" data-slider="1" data-index="0"></span>
+                <span class="future-dot" data-slider="1" data-index="1"></span>
+                <span class="future-dot" data-slider="1" data-index="2"></span>
+                <span class="future-dot" data-slider="1" data-index="3"></span>
+            </div>
+        </div>
+
+    </div>
+</section>
+<!-- ========================================================= -->
+<!-- SECTION 3 · CULTURAL FLOWS — 结构保持 1990 版、风格改未来 -->
+<!-- ========================================================= -->
+
+<section id="exhibition2" class="relative py-40 px-6 future-section z-[20]">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+
+        <!-- 左侧 slider（未来玻璃容器） -->
+        <div class="future-slider-panel rounded-3xl overflow-hidden 
+                    shadow-[0_0_40px_rgba(121,46,255,0.20)]
+                    relative z-[30]">
+
+            <div class="slider" id="slider2">
+
+                <div class="slide"><img src="wucaiCT1.png" class="slide-img" /></div>
+                <div class="slide"><img src="buleandwhite2.png" class="slide-img" /></div>
+                <div class="slide"><img src="duocaibowl.png" class="slide-img" /></div>
+                <div class="slide"><img src="blueandwhitesnuff.png" class="slide-img" /></div>
+                <div class="slide"><img src="bencharong.png" class="slide-img" /></div>
+                <div class="slide"><img src="friendship.png" class="slide-img" /></div>
+                <div class="slide"><img src="GIRINO.png" class="slide-img" /></div>
+
+            </div>
+
+            <!-- 控制箭头 -->
+            <button class="future-slide-arrow left" data-slider="2">
+                <i class="fa fa-angle-left text-3xl"></i>
+            </button>
+            <button class="future-slide-arrow right" data-slider="2">
+                <i class="fa fa-angle-right text-3xl"></i>
+            </button>
+
+            <!-- dot 指示器 -->
+            <div class="future-dots">
+                <span class="future-dot active" data-slider="2" data-index="0"></span>
+                <span class="future-dot" data-slider="2" data-index="1"></span>
+                <span class="future-dot" data-slider="2" data-index="2"></span>
+                <span class="future-dot" data-slider="2" data-index="3"></span>
+                <span class="future-dot" data-slider="2" data-index="4"></span>
+                <span class="future-dot" data-slider="2" data-index="5"></span>
+                <span class="future-dot" data-slider="2" data-index="6"></span>
+            </div>
+
+        </div>
+
+        <!-- 右侧文本内容 -->
+        <div class="future-panel p-10 rounded-3xl relative z-[30]">
+
+            <span class="future-tag">CULTURAL EXCHANGE</span>
+
+            <h2 class="future-section-title mt-4 mb-6">
+                Civilizations in Motion and the Making of a Global Imagination
+            </h2>
+
+            <p class="future-paragraph mb-10">
+                This cultural exchange line presents eight works spanning five centuries.
+                They do not represent one-way transmission but a constellation of interactions:
+                Ming maritime trade, Qing courtly fusion, late Qing consumption,
+                Southeast Asian commerce, socialist diplomacy, and contemporary collaboration.
+            </p>
+
+            <div id="craft2Descriptions" class="space-y-8 relative z-[30]">
+
+                <div class="future-subcard active">
+                    <h3 class="future-subtitle">
+                        Wucai Gourd Vase with “Foreign Lotus” Motif (1550–1600)
+                    </h3>
+                    <p class="future-subtext">
+                        Lotus designs synthesized Indian and Persian influences via Indian Ocean trade.
+                        Jingdezhen artisans reorganized these elements into new visual languages.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Blue-and-White Dish with Floral Roundels (1580–1620)
+                    </h3>
+                    <p class="future-subtext">
+                        Exported as Kraak ware, these dishes adapted Chinese motifs to European preferences
+                        for compartmentalized designs.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Yangcai Bowl with Four Seasons Flowers (Yongzheng)
+                    </h3>
+                    <p class="future-subtext">
+                        Imperial workshops fused Western pigments and Chinese composition,
+                        marking stylistic reinvention within the Qing court.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Blue-and-White Snuff Bottle (ca. 1900)
+                    </h3>
+                    <p class="future-subtext">
+                        Snuff culture entered China through global circuits and was reinterpreted
+                        as literati refinement.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Bencharong / Lai Nam Thong (ca. 1900)
+                    </h3>
+                    <p class="future-subtext">
+                        Commissioned by Siamese courts and temples; a synthesis of Thai ceremonial motifs
+                        and Jingdezhen techniques.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Porcelain Sculptures of Socialist Internationalism (1960–70s)
+                    </h3>
+                    <p class="future-subtext">
+                        Cold War cultural diplomacy used porcelain to project political friendship
+                        and international unity.
+                    </p>
+                </div>
+
+                <div class="future-subcard hidden">
+                    <h3 class="future-subtitle">
+                        Narrative Ceramics by ELICA Studio (2009)
+                    </h3>
+                    <p class="future-subtext">
+                        Porcelain becomes a creative language that evolves through global artistic exchange.
+                    </p>
+                </div>
+
+            </div>
+
+            <a href="#exhibition3" class="future-btn-outline inline-flex items-center mt-10">
+                Back to the top
+                <i class="fa fa-long-arrow-right ml-3"></i>
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- ========================================================= -->
+<!-- FOOTER · FUTURE VERSION -->
+<!-- ========================================================= -->
+
+<footer class="relative w-full py-20 px-6 text-center future-footer mt-32 z-[20]">
+    <div class="max-w-4xl mx-auto">
+        <h3 class="text-white/90 text-2xl tracking-[0.2em] mb-4">
+            PORCELAIN WITNESS
+        </h3>
+        <p class="text-white/60 mb-6">
+            Future 2035 Edition · A Virtual Exhibition of Five Centuries
+        </p>
+        <div class="w-full h-px bg-gradient-to-r from-transparent 
+                    via-[#00FFD199] to-transparent my-10"></div>
+        <p class="text-white/40 text-sm">
+            Authored by UNIBO DHDK · Yuming Lian · Xinyi Guo · Yutong Li
+        </p>
+    </div>
+</footer>
+
+
+
+<!-- ========================================================= -->
+<!-- JAVASCRIPT 保持原样（核心 slider/nav 逻辑不改） -->
+<!-- ========================================================= -->
+
+<script>
+    // Mobile Menu Toggle
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+    }
+
+    // Intersection Observer · 进入视口时添加动画
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('future-fade-in-active');
+            }
+        });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.future-panel, .future-slider-panel, .future-section-title')
+        .forEach(el => {
+            el.classList.add('future-fade-in');
+            observer.observe(el);
+        });
+
+    // Slider 初始化
+    function initSlider(sliderId) {
+        const slider = document.getElementById(`slider${sliderId}`);
+        if (!slider) return;
+
+        const slides = slider.querySelectorAll('.slide');
+        let index = 0;
+
+        const dots = document.querySelectorAll(`.future-dot[data-slider="${sliderId}"]`);
+        const leftArrow = document.querySelector(`.future-slide-arrow.left[data-slider="${sliderId}"]`);
+        const rightArrow = document.querySelector(`.future-slide-arrow.right[data-slider="${sliderId}"]`);
+
+        function updateSlider(i) {
+            slider.style.transform = `translateX(-${i * 100}%)`;
+
+            dots.forEach(dot => dot.classList.remove('active'));
+            if (dots[i]) dots[i].classList.add('active');
+        }
+
+        if (leftArrow) {
+            leftArrow.addEventListener('click', () => {
+                index = (index - 1 + slides.length) % slides.length;
+                updateSlider(index);
+            });
+        }
+
+        if (rightArrow) {
+            rightArrow.addEventListener('click', () => {
+                index = (index + 1) % slides.length;
+                updateSlider(index);
+            });
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                index = Number(dot.dataset.index);
+                updateSlider(index);
+            });
+        });
+    }
+
+    // 初始化全部 slider
+    initSlider(1);
+    initSlider(2);
+    initSlider(3);
+
+</script>
+
+</body>
+</html>

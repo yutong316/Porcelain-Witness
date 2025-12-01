@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Collections 1990–2035 - Porcelain Witness</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Y2K / Pixel Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Anton&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ceramic: {
+              black: '#121212',
+              card: '#1A1A1A',
+              white: '#F8F8F8',
+              blue: '#1E3A5F',
+              gray: '#888888',
+              gold: '#C5A065',
+              divider: '#333333'
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif SC"', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 全局 CRT + 网格背景，和 layout-1990-2035 保持一致 */
+      body {
+        background-color: #000000;
+        color: #e5ffe5;
+        font-family: "Courier New", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        cursor: crosshair;
+        background-image:
+          linear-gradient(transparent 95%, rgba(0, 255, 128, 0.08) 96%),
+          linear-gradient(90deg, transparent 95%, rgba(0, 255, 255, 0.08) 96%);
+        background-size: 100% 22px, 22px 100%;
+        background-attachment: fixed;
+        min-height: 100vh;
+      }
+
+      a, button {
+        cursor: pointer;
+      }
+
+      .text-shadow {
+        text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* Y2K Logo 故障效果 */
+      .y2k-logo {
+        font-family: Impact, "Anton", system-ui, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        background: linear-gradient(120deg, #00e5ff, #ff00ff, #00ff99);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow:
+          0 0 6px rgba(0, 229, 255, 0.9),
+          0 0 14px rgba(255, 0, 255, 0.9);
+        position: relative;
+      }
+      .y2k-logo::before,
+      .y2k-logo::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        mix-blend-mode: screen;
+        opacity: 0.7;
+      }
+      .y2k-logo::before {
+        color: #00e5ff;
+        transform: translateX(-2px);
+      }
+      .y2k-logo::after {
+        color: #ff00ff;
+        transform: translateX(2px);
+        animation: y2k-glitch 2.2s infinite steps(2, end);
+      }
+      @keyframes y2k-glitch {
+        0%, 80%, 100% { clip-path: inset(0 0 0 0); }
+        10% { clip-path: inset(0 0 70% 0); }
+        20% { clip-path: inset(60% 0 0 0); }
+        30% { clip-path: inset(10% 0 40% 0); }
+      }
+
+      /* 顶部导航条 */
+      #mainNav {
+        background: rgba(0, 0, 0, 0.9);
+        border-bottom: 2px solid #00ffcc;
+      }
+      #mainNav.scrolled {
+        box-shadow: 0 0 24px rgba(0,255,204,0.4);
+      }
+
+      /* Windows 95 风格窗口 */
+      .win95-window {
+        background-color: #c0c0c0;
+        border-top: 2px solid #ffffff;
+        border-left: 2px solid #ffffff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        box-shadow: 4px 4px 0 #000000;
+      }
+      .win95-titlebar {
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #ffffff;
+        padding: 4px 8px;
+        font-family: "MS Sans Serif", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        letter-spacing: 0.08em;
+      }
+      .win95-controls span {
+        display: inline-block;
+        width: 16px;
+        height: 14px;
+        margin-left: 2px;
+        text-align: center;
+        line-height: 14px;
+        background-color: #c0c0c0;
+        border-top: 1px solid #ffffff;
+        border-left: 1px solid #ffffff;
+        border-right: 1px solid #404040;
+        border-bottom: 1px solid #404040;
+        font-size: 10px;
+      }
+
+      .btn-95 {
+        background-color: #c0c0c0;
+        border-top: 2px solid #ffffff;
+        border-left: 2px solid #ffffff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        padding: 6px 18px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #000000;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn-95:hover {
+        border-top-color: #404040;
+        border-left-color: #404040;
+        border-right-color: #ffffff;
+        border-bottom-color: #ffffff;
+        background-color: #00ff99;
+        color: #000000;
+      }
+
+      /* Collection 卡片 */
+      .collection-item {
+        background-color: #c0c0c0;
+        border-top: 2px solid #ffffff;
+        border-left: 2px solid #ffffff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        box-shadow: 4px 4px 0 #000000;
+      }
+
+      /* Filter 按钮 */
+      .filter-btn {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        padding: 6px 14px;
+        background-color: #101010;
+        border: 1px solid #00ffcc;
+        color: #9ae6b4;
+        transition: all 0.15s ease;
+      }
+      @media (min-width: 768px) {
+        .filter-btn {
+          font-size: 0.875rem;
+        }
+      }
+      .filter-btn:hover {
+        background-color: #00ffcc;
+        color: #000000;
+      }
+      .filter-btn.active {
+        background-color: #00ff99;
+        color: #000000;
+        border-color: #ffffff;
+      }
+
+      /* CRT 框 */
+      .crt-frame {
+        background-color: #000000;
+        border-radius: 6px;
+        box-shadow:
+          0 0 0 2px #00ffcc,
+          0 0 18px rgba(0, 255, 204, 0.4);
+        position: relative;
+        overflow: hidden;
+      }
+      .crt-frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 100% 2px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .crt-frame img,
+      .crt-frame video {
+        transition: transform 0.25s ease, filter 0.25s ease;
+      }
+      .crt-frame:hover img,
+      .crt-frame:hover video {
+        transform: translate(-2px, 1px);
+        filter: hue-rotate(28deg) contrast(1.2);
+      }
+
+      /* Modal */
+      .modal-overlay {
+        background: rgba(0, 0, 0, 0.9);
+      }
+      .modal-enter {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      .modal-enter-active {
+        opacity: 1;
+        transform: scale(1);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+
+      /* Grid 动画 */
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* nav dropdown 动画（保留逻辑） */
+      .nav-dropdown {
+        display: none;
+        animation: fadeInDropdown 0.2s ease-in-out;
+      }
+      .group:hover .nav-dropdown {
+        display: block;
+      }
+      @keyframes fadeInDropdown {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+
+<body class="scroll-smooth flex flex-col">
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 w-full z-40" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+      <a href="index.html" class="y2k-logo text-shadow" data-text="Porcelain Witness">
+        Porcelain Witness
+      </a>
+
+      <div class="hidden md:flex space-x-8 items-center h-full text-xs tracking-[0.18em] uppercase">
+        <a href="index.html" class="text-[#9ae6b4] hover:text-[#00ffcc] transition-colors">Home</a>
+        <a href="collections-1990-2035.html" class="text-[#e5ffe5] font-bold border-b border-[#00ffcc] pb-1">
+          Collections
+        </a>
+
+        <div class="relative group h-full flex items-center cursor-pointer">
+          <span class="text-[#9ae6b4] hover:text-[#00ffcc] transition-colors flex items-center gap-1">
+            Exhibition <i class="fa fa-angle-down text-sm ml-1"></i>
+          </span>
+          <div class="nav-dropdown absolute top-full left-0 w-56 pt-4">
+            <div class="bg-black/95 backdrop-blur-md shadow-2xl rounded-sm overflow-hidden border border-[#00ffcc]/40">
+              <a href="timeline web.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:bg:white/10 hover:bg-white/10 hover:text-[#00ffcc] border-b border-white/5">Timeline Narrative</a>
+              <a href="technique narrative web.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:bg-white/10 hover:text-[#00ffcc] border-b border-white/5">Craft Narrative</a>
+              <a href="culture narrative web.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:bg:white/10 hover:text-[#00ffcc]">Culture Narrative</a>
+            </div>
+          </div>
+        </div>
+
+        <a href="Aboutus.html" class="text-[#9ae6b4] hover:text-[#00ffcc] transition-colors">About Us</a>
+      </div>
+
+      <!-- Mobile menu btn -->
+      <button class="md:hidden text-[#e5ffe5] text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="md:hidden hidden absolute w-full bg-black/95 border-b border-[#00ffcc]/40" id="mobileMenu">
+      <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+        <a href="index.html" class="text-[#9ae6b4] hover:text-[#00ffcc] py-2 border-b border-[#00ffcc]/30">Home</a>
+        <a href="collections-1990-2035.html" class="text-[#e5ffe5] font-bold py-2 border-b border-[#00ffcc]/30">Collections</a>
+
+        <div class="border-b border-[#00ffcc]/30 pb-2">
+          <span class="text-[#e5ffe5] block py-2 font-medium text-xs tracking-[0.18em] uppercase">Exhibition</span>
+          <div class="flex flex-col pl-4 space-y-2 mt-1 text-xs">
+            <a href="timeline web.html" class="text-[#9ae6b4] hover:text-[#00ffcc]">Timeline Narrative</a>
+            <a href="technique narrative web.html" class="text-[#9ae6b4] hover:text-[#00ffcc]">Craft Narrative</a>
+            <a href="culture narrative web.html" class="text-[#9ae6b4] hover:text-[#00ffcc]">Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="Aboutus.html" class="text-[#9ae6b4] hover:text-[#00ffcc] py-2 border-b border-[#00ffcc]/30">About Us</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER / FILTER -->
+  <header class="pt-28 pb-10 px-4">
+    <div class="container mx-auto">
+      <div class="win95-window max-w-4xl mx-auto">
+        <div class="win95-titlebar">
+          <span>COLLECTIONS_VIEW.EXE - 1990–2035 MODE</span>
+          <div class="win95-controls">
+            <span>_</span><span>□</span><span>X</span>
+          </div>
+        </div>
+        <div class="bg-[#e0e0e0] px-4 py-6 md:px-6 md:py-8 text-center">
+          <h1 class="text-2xl md:text-3xl font-bold text-black tracking-[0.16em] mb-4 uppercase">
+            The Collection
+          </h1>
+          <p class="text-xs md:text-sm text-black/80 mb-6 leading-relaxed">
+            &gt; Browse all 18 artifacts across five centuries. Use the filters below to switch between historical periods.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3" id="filterContainer">
+            <button onclick="filterItems(1, 6, this)" class="filter-btn">1500s ~ 1800s</button>
+            <button onclick="filterItems(7, 12, this)" class="filter-btn">1800s ~ 1990s</button>
+            <button onclick="filterItems(13, 18, this)" class="filter-btn">1990s ~ Future</button>
+            <button onclick="filterItems(1, 18, this)" class="filter-btn active">View All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GRID -->
+  <main class="container mx-auto px-4 md:px-8 mb-20 flex-grow">
+    <div id="collectionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+      <!-- JS 渲染卡片 -->
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center p-4">
+    <div class="win95-window w-full max-w-5xl modal-content">
+      <div class="win95-titlebar">
+        <span id="modalTitleBar">ARTIFACT DETAIL</span>
+        <div class="win95-controls">
+          <span onclick="closeModal()">_</span>
+          <span>□</span>
+          <span onclick="closeModal()">X</span>
+        </div>
+      </div>
+      <div class="bg-[#e0e0e0] flex flex-col lg:flex-row">
+        <div class="lg:w-1/2 p-4 md:p-6 flex items-center justify-center">
+          <div class="crt-frame w-full aspect-[3/4] flex items-center justify-center">
+            <img id="modalImg" src="" alt="Artifact Detail" class="max-h-[60vh] object-contain hidden">
+            <video id="modalVideo" src="" class="max-h-[60vh] object-contain hidden" controls autoplay loop muted playsinline></video>
+          </div>
+        </div>
+        <div class="lg:w-1/2 p-4 md:p-6 text-xs leading-relaxed max-h-[70vh] overflow-y-auto no-scrollbar">
+          <h2 id="modalTitle" class="text-base md:text-lg font-bold text-black mb-3"></h2>
+          <table class="w-full text-left border-collapse text-[11px] md:text-xs">
+            <tbody>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Author</td>
+                <td class="py-1 text-black" id="metaAuthor"></td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Subject</td>
+                <td class="py-1 text-black" id="metaSubject"></td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Description</td>
+                <td class="py-1 text-black" id="metaDescription"></td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Date</td>
+                <td class="py-1 text-black" id="metaDate"></td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Type</td>
+                <td class="py-1 text-black" id="metaType"></td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Dimension</td>
+                <td class="py-1 text-black" id="metaDimension"></td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Source</td>
+                <td class="py-1 text-black break-all">
+                  <a href="#" id="metaSource" target="_blank" class="text-[#0066ff] underline hover:text-[#00aaff]">
+                    Link
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-3 font-bold align-top text-black/70">Place</td>
+                <td class="py-1 text-black" id="metaPlace"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mt-4 flex justify-end">
+            <button class="btn-95" onclick="closeModal()">
+              <i class="fa fa-times"></i> Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-black text-[#9ae6b4] py-6 border-t border-[#00ffcc]/40 mt-auto">
+    <div class="container mx-auto px-4 md:px-8 flex flex-col md:flex-row justify-between items-center text-xs">
+      <div class="mb-2 md:mb-0">
+        <p class="uppercase tracking-[0.16em]">Porcelain Witness</p>
+        <p class="opacity-80">Collections · 1990–2035 Y2K Layout</p>
+      </div>
+      <div class="text-right opacity-80">
+        <p>SYSTEM STATUS: ONLINE</p>
+        <p>MODE: COLLECTIONS_VIEW.EXE</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script>
+    // ==========================================
+    // 1. Artifact Data Configuration
+    // ==========================================
+    const artifactsData = [
+        // --- Guo Xinyi (1500s~1800s) ---
+        {
+            id: 1,
+            title: "Gourd-shaped vase with Indian lotus decoration in wucai painted enamels",
+            image: "1500guo 1stpic.png", 
+            author: "None",
+            subject: "Porcelain-body famille-rose",
+            description: `The “passionflower” is an exotic botanical motif derived from a hybrid design combining Indian lotus and Persian floral elements. The pattern layout features symmetrical floral motifs, clearly influenced by Islamic decorative art.`,
+            date: "Early 16th century, Ming dynasty, Jiajing period",
+            type: "Porcelain",
+            dimension: "Mouth D: 5.4 cm; Belly D: 21.5 cm; Base D: 13.3 cm; Height: 42.5 cm",
+            source: "https://digitalarchive.npm.gov.tw/Collection/Detail/71949?dep=U",
+            place: "Jingdezhen"
+        },
+        {
+            id: 2,
+            title: "Blue-and-white dish with floral cartouche and bird design",
+            image: "xinyi2.png", 
+            author: "None",
+            subject: "Blue-and-white porcelain",
+            description: `The dish has a flared rim, shallow sides, a sunken center, and a ring foot. It is fully decorated in underglaze blue. In the center is a design of flowers and birds. The inner wall features eight panels set against a brocade-like ground, each panel containing floral or fruit motifs; on the outer wall, the panels contain stylized lingzhi designs. The inside of the ring foot is covered with white glaze. There is no reign mark.`,
+            date: "Late 16th century, Ming dynasty, Wanli period",
+            type: "Porcelain",
+            dimension: "Height: 3.7 cm; Mouth D: 21 cm; Foot D: 14 cm",
+            source: "https://www.dpm.org.cn/collection/ceramic/227338.html",
+            place: "Jingdezhen"
+        },
+        {
+            id: 3,
+            title: "Bowl with \"presenting the treasure\" motif in doucai painted enamels",
+            image: "xinyi3.png", 
+            author: "None",
+            subject: "Doucai technique",
+            description: `Decorated in the typical Ming-dynasty doucai technique, this piece features bright, richly layered colors. The exterior is adorned with auspicious \"Jinbao\" motifs—including treasure vases, coral, lingzhi, and precious jewels—symbols of prosperity, good fortune, and wealth. The interior center is usually painted with a single, simple motif such as a flower or the shou (longevity) character, giving the overall design an open yet elegant appearance.`,
+            date: "Late 16th century, Ming dynasty, Wanli period",
+            type: "Porcelain",
+            dimension: "Mouth Diameter: 8.5 cm",
+            source: "https://digitalarchive.npm.gov.tw/Collection/Detail/61108?dep=U",
+            place: "Jingdezhen"
+        },
+        {
+            id: 4,
+            title: "Bowl decorated with flowers of the four seasons in yangcai painted enamels",
+            image: "xinyi4.png", 
+            author: "None",
+            subject: "Yangcai / Enamel",
+            description: `The bowl has a flaring rim, deep curving walls, a flat base, and a short ring foot. The interior is covered with white glaze and left undecorated. The exterior is adorned with multicolored floral designs, including peonies, peony-rose, chrysanthemums, and other blossoms; both the flowers and foliage are outlined in red and black enamels. The background between the motifs is filled with a deep pink (raspberry-red) enamel. Base mark: \"Made for the Yongzheng Emperor\".`,
+            date: "Qing dynasty, Yongzheng period (1723-1735)",
+            type: "Porcelain",
+            dimension: "Height: 3.8 cm; Mouth D: 9.0 cm; Base D: 3.2 cm",
+            source: "https://digitalarchive.npm.gov.tw/Collection/Detail/19426?dep=U",
+            place: "Jingdezhen"
+        },
+        {
+            id: 5,
+            title: "Tea bowl with floral scroll on a black ground in falangcai painted enamels",
+            image: "xinyi5.png", 
+            author: "None",
+            subject: "Falangcai / Enamel",
+            description: `The bowl has a flared rim, narrow lip, deep curving walls, and a short ring foot. The interior is glazed in plain white without decoration. The exterior features a black ground with enamel-painted peonies, exotic lotuses, and other entwined seasonal flowers as the main motifs. A band of alternating yellow and blue key-fret patterns encircles the foot. The porcelain body is fine, pure white, thin, and translucent.`,
+            date: "Qing dynasty, Qianlong period (1736-1795)",
+            type: "Porcelain",
+            dimension: "Height: 5.0 cm; Mouth Diameter: 10.2 cm",
+            source: "https://digitalarchive.npm.gov.tw/opendata",
+            place: "Jingdezhen"
+        },
+        {
+            id: 6,
+            title: "Vase with figure, flower and bird decoration in yangcai painted enamels",
+            image: "xinyi6.png", 
+            author: "None",
+            subject: "Yangcai",
+            description: `Each vessel has a flaring mouth with a narrow rim, a short neck, a long rounded body, and a low ring foot. The thin body is covered with white glaze. On the surface, polychrome decoration depicts sloping ground with light grasses, peach and willow trees with spring swallows, and a farmer with a child herding animals in the scene.`,
+            date: "Qing dynasty, Qianlong period (1736-1795)",
+            type: "Porcelain",
+            dimension: "H: 19.2 cm; Mouth D: 5.4 cm; Belly D: 10.0 cm; Foot D: 5.8 cm",
+            source: "https://digitalarchive.npm.gov.tw/opendata",
+            place: "Jingdezhen"
+        },
+
+        // --- Lian Yuming (1800s~1990s) ---
+        {
+            id: 7,
+            title: "Underglaze-blue porcelain snuff bottle with a landscape-and-figure design",
+            image: "yuming1.png", 
+            author: "None",
+            subject: "Underglaze-blue porcelain",
+            description: `Bottle-shaped, with a straight mouth, short neck, cylindrical body, and shallow concave foot. The outer rim reveals the unglazed clay body, dotted with gray speckles. Covered entirely in white glaze, it features a blue-and-white depiction of a man fishing beneath a pine tree before a cliff. Lid missing.`,
+            date: "1900s / Qing Dynasty",
+            type: "Porcelain",
+            dimension: "Width: 2.2 cm; Height: 4.6 cm",
+            source: "https://digitalarchive.npm.gov.tw/Collection/Detail/49987?dep=U",
+            place: "National Palace Museum"
+        },
+        {
+            id: 8,
+            title: "Bencharong Covered Bowl (Lai Nam Thong style)",
+            image: "yuming2.png", 
+            author: "None",
+            subject: "Export Ware",
+            description: `Porcelain covered bowl decorated in the Lai Nam Thong style of Chinese export ware made for the Thai market. Painted with enamel colours: turquoise, red and gold on a dark blue ground. Bencharong means "five colours". Lai Nam Thong is a variety of Bencharong ware that has gold leaf on it, meaning 'gold wash pattern.'`,
+            date: "1900s / Qing Dynasty",
+            type: "Porcelain, bowl",
+            dimension: "Diameter: 12 cm; Lid Height: 7.5 cm; Body Height: 10.7 cm",
+            source: "https://www.britishmuseum.org/collection/image/1136868001",
+            place: "Made for: Thailand; Made in: China"
+        },
+        {
+            id: 9,
+            title: "Yellow-Ground Famille Rose Rectangular Planter with Lotus Designs",
+            image: "yuming3.png", 
+            author: "None",
+            subject: "Fencai / Famille Rose",
+            description: `Rectangular planter with a flat mouth, straight walls, and flat base containing two drainage holes. Supported by four L-shaped feet. The interior and base are glazed in white, while the exterior features famille rose decoration on a pale yellow ground. The rim is decorated with a green 'Wan' (swastika) brocade pattern and floral sprays. The four sides depict a continuous lotus pond scene with lush green leaves and red and white lotus blossoms.`,
+            date: "Late 19th Century, Qing Dynasty (Guangxu Period)",
+            type: "Porcelain",
+            dimension: "Height: 18.5 cm; Rim side: 28.8 cm; Foot distance: 26.3 cm",
+            source: "https://www.dpm.org.cn/collection/ceramic/227789.html",
+            place: "Jingdezhen Imperial Kilns"
+        },
+        {
+            id: 10,
+            title: "Flambé Glazed Apricot Medallion Vase",
+            image: "yuming4.png", 
+            author: "None",
+            subject: "Flambé Glaze",
+            description: `Rectangular vase with a straight mouth, sloping shoulders, bulging belly, and rectangular ring foot. Features symmetrical tubular handles on the neck. Covered overall in flambé glaze, exposing the white clay body inside the foot. The base bears an incised mark 'Da Qing Guangxu Nian Zhi'. The late Qing flambé glazes were predominantly red with intermingling black patches, laying the foundation for modern glazes.`,
+            date: "Late 19th Century, Qing Dynasty (Guangxu Period)",
+            type: "Porcelain",
+            dimension: "Height: 29.5 cm; Mouth: 10.7 x 9 cm; Foot: 11.8 x 9.2 cm",
+            source: "https://www.dpm.org.cn/collection/ceramic/227336.html",
+            place: "Jingdezhen Imperial Kilns"
+        },
+        {
+            id: 11,
+            title: "Famille Rose Vase Depicting Mulan's Homecoming",
+            image: "yuming5.png", 
+            author: "Wang Dafan",
+            subject: "Fencai (Famille Rose)",
+            description: `Features a constricted mouth, straight neck, angled shoulders, and a cylindrical belly. Painted using traditional overglaze enamels with bright colors and smooth, detailed lines. The scene vividly depicts Mulan's triumphant return and her family's joy, derived from the 'Ballad of Mulan'. The artist, Wang Dafan, was one of the 'Eight Friends of Zhushan'.`,
+            date: "Republic of China Period (1912-1949)",
+            type: "Porcelain",
+            dimension: "Height: 38.8 cm; Diameter: 21 cm",
+            source: "http://tcg.jdzol.net/html/View_3318.html",
+            place: "Jingdezhen Ceramics Museum"
+        },
+        {
+            id: 12,
+            title: "China-Albania Friendship Porcelain Sculpture",
+            image: "yuming6.png", 
+            author: "None",
+            subject: "Porcelain Sculpture",
+            description: `Sculpted using traditional round carving and coloring techniques. It depicts Chinese and Albanian youths holding the 'Little Red Book' and singing praises, with full figures and rich expressions. Such works were common during the Cultural Revolution era to symbolize international solidarity.`,
+            date: "Cultural Revolution Era (c. 1966-1976)",
+            type: "Porcelain",
+            dimension: "Height: 49 cm; Width: 42 cm",
+            source: "http://tcg.jdzol.net/html/View_3331.html",
+            place: "Jingdezhen"
+        },
+
+        // --- Li Yutong (1990s~Future) ---
+        {
+            id: 13,
+            title: "Five Storey's: Chinese Ladders 3",
+            image: "yutong1.png", 
+            author: "Felicity Aylieff",
+            subject: "Contemporary porcelain",
+            description: `Monumental blue-and-white porcelain sculpture created in collaboration with Jingdezhen "Big Ware" master potters; merges British contemporary design with cobalt oxide underglaze techniques.`,
+            date: "2009",
+            type: "Porcelain sculpture",
+            dimension: "269 × 50 × 50 cm",
+            source: "Artist Website: https://www.felicityaylieff.com",
+            place: "Jingdezhen, China"
+        },
+        {
+            id: 14,
+            title: "Narrative Ceramics Installation (GIRINO / IL CANTANTE...)",
+            image: "yutong2.png", 
+            author: "ELICA Studio",
+            subject: "Italian porcelain / Contemporary narrative",
+            description: `Four-piece porcelain installation created in 2009, blending Italian "istoriato" narrative ceramics with contemporary Jingdezhen exchanges. Exhibited at the Ceramic Art Avenue Art Museum, Jingdezhen (2021-2022).`,
+            date: "Created 2009; Exhibited 2021-2022",
+            type: "Porcelain installation",
+            dimension: "Variable",
+            source: "IN BIANCO Exhibition, Jingdezhen",
+            place: "Italy / Jingdezhen"
+        },
+        {
+            id: 15,
+            title: "Nine Cranes Dancing",
+            image: "yutong3.png", 
+            author: "Ma Jun",
+            subject: "Thin-body porcelain",
+            description: `Record-breaking thin-body porcelain bowl created in 1994 using 'fen shui' (water separation) and semi-carving techniques; decorated with underglaze blue crane motifs. Exhibited at the 2010 Shanghai World Expo.`,
+            date: "1994",
+            type: "Thin-body porcelain bowl",
+            dimension: "Diameter: 124 cm; Height: 49 cm",
+            source: "China Ceramic Art Journal (2010); Guinness World Records",
+            place: "Jingdezhen, China"
+        },
+        {
+            id: 16,
+            title: "'March' - Porcelain - Physical NFT",
+            image: "yutong4.mp4",
+            isVideo: true,
+            author: "Wang Wei Ping",
+            subject: "Blockchain NFT authentication",
+            description: `Jingdezhen porcelain vessel later minted as a Physical NFT on ArtAreas.io; connected to the digital token through an NFC chip; integrates traditional porcelain with digital provenance.`,
+            date: "Porcelain pre-2004; NFT minted later",
+            type: "Porcelain + NFT (ERC-1155)",
+            dimension: "Height: 60.3 cm; Diameter: 14 cm",
+            source: "OpenSea",
+            place: "Jingdezhen, China"
+        },
+        {
+            id: 17,
+            title: "Weapons of Choice",
+            image: "yutong5.png", 
+            author: "FuturePunk",
+            subject: "Digital still life",
+            description: `A digital artwork rendering weapons using ceramic-like textures and reflective digital surfaces; critiques future material culture and desire.`,
+            date: "2020",
+            type: "Digital artwork (PNG, ERC-721 NFT)",
+            dimension: "2500 × 1692 px",
+            source: "SuperRare",
+            place: "Digital / Ethereum Blockchain"
+        },
+        {
+            id: 18,
+            title: "Hermes",
+            image: "yutong6.mp4",
+            isVideo: true,
+            author: "Uwe Heine Debrodt",
+            subject: "Raku ceramic sculpture / NFT",
+            description: `Physical Raku-fired sculpture transformed into a digital animated NFT through 3D scanning; bridges tactile craft with contemporary digital visual language.`,
+            date: "2021",
+            type: "Digital GIF (ERC-721 NFT)",
+            dimension: "Digital: 1080 × 1080 px; Physical: 33 × 21 × 19 cm",
+            source: "Flickr / SuperRare",
+            place: "Physical: Raku studio; Digital: Ethereum"
+        }
+    ];
+
+    // ============= 2. Rendering & Filtering =============
+    const gridContainer = document.getElementById('collectionGrid');
+
+    function renderGrid(data) {
+      gridContainer.innerHTML = '';
+
+      if (!data.length) {
+        gridContainer.innerHTML = `
+          <div class="col-span-full text-center text-xs text-[#9ae6b4]">
+            &gt; No artifacts found in this range.
+          </div>
+        `;
+        return;
+      }
+
+      data.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "collection-item group relative p-4 md:p-5 cursor-pointer flex flex-col animate-fade-in";
+        card.onclick = () => openModal(item.id);
+
+        const isVideo = item.isVideo === true;
+        const mediaElement = isVideo
+          ? `<video src="${item.image}" class="w-full h-full object-cover" autoplay loop muted playsinline></video>`
+          : `<img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" loading="lazy">`;
+
+        const shortDesc = item.description
+          ? item.description.slice(0, 90).replace(/\s+/g, ' ') + (item.description.length > 90 ? '...' : '')
+          : '';
+
+        card.innerHTML = `
+          <div class="relative w-full aspect-[3/4] overflow-hidden mb-4">
+            <div class="crt-frame w-full h-full">
+              ${mediaElement}
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <span class="px-3 py-1 text-[10px] tracking-[0.18em] bg-black/80 text-[#00ffcc] uppercase">
+                Click to view
+              </span>
+            </div>
+          </div>
+          <h3 class="text-sm md:text-base font-bold text-black mb-1 group-hover:text-[#000000]">
+            ${item.title}
+          </h3>
+          <p class="text-[11px] text-black/70 mb-2">
+            ${item.date || ''}
+          </p>
+          <p class="text-[11px] text-black/80 leading-snug opacity-90">
+            ${shortDesc}
+          </p>
+        `;
+        gridContainer.appendChild(card);
+      });
+    }
+
+    function filterItems(startId, endId, btnElement) {
+      const filteredData = artifactsData.filter(item => item.id >= startId && item.id <= endId);
+      renderGrid(filteredData);
+
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      if (btnElement) {
+        btnElement.classList.add('active');
+      }
+    }
+
+    // ============= 3. Modal Logic =============
+    const modal = document.getElementById('detailModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalVideo = document.getElementById('modalVideo');
+    const modalContent = document.querySelector('.modal-content');
+
+    function openModal(id) {
+      const data = artifactsData.find(item => item.id === id);
+      if (!data) return;
+
+      const isVideo = data.isVideo === true;
+      if (isVideo) {
+        modalImg.classList.add('hidden');
+        modalVideo.classList.remove('hidden');
+        modalVideo.src = data.image;
+      } else {
+        modalVideo.classList.add('hidden');
+        modalVideo.pause();
+        modalImg.classList.remove('hidden');
+        modalImg.src = data.image;
+      }
+
+      document.getElementById('modalTitleBar').innerText = data.title || 'ARTIFACT DETAIL';
+      document.getElementById('modalTitle').innerText = data.title || '';
+
+      document.getElementById('metaAuthor').innerText = data.author || '';
+      document.getElementById('metaSubject').innerText = data.subject || '';
+      document.getElementById('metaDescription').innerText = data.description || '';
+      document.getElementById('metaDate').innerText = data.date || '';
+      document.getElementById('metaType').innerText = data.type || '';
+      document.getElementById('metaDimension').innerText = data.dimension || '';
+
+      const sourceLink = document.getElementById('metaSource');
+      if (data.source && data.source.startsWith('http')) {
+        sourceLink.href = data.source;
+        sourceLink.innerText = data.source;
+      } else {
+        sourceLink.href = '#';
+        sourceLink.innerText = data.source || 'N/A';
+      }
+
+      document.getElementById('metaPlace').innerText = data.place || '';
+
+      modal.classList.remove('hidden');
+      modalContent.classList.add('modal-enter');
+      void modalContent.offsetWidth;
+      modalContent.classList.add('modal-enter-active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modalContent.classList.remove('modal-enter-active');
+      modalContent.classList.remove('modal-enter');
+      modalVideo.pause();
+      document.body.style.overflow = '';
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // ============= 4. Nav + Init =============
+    document.addEventListener('DOMContentLoaded', () => {
+      // 初始渲染 View All
+      filterItems(1, 18, document.querySelector('.filter-btn:last-child'));
+
+      // 导航滚动效果
+      const nav = document.getElementById('mainNav');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+          nav.classList.add('scrolled');
+        } else {
+          nav.classList.remove('scrolled');
+        }
+      });
+
+      // 移动端菜单
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', () => {
+          mobileMenu.classList.toggle('hidden');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

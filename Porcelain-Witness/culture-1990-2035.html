@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Culture Narrative · Porcelain Witness · 1990–2035 Layout</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+    
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Anton&family=VT323&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" />
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+
+      /* Background grid */
+      body {
+        background-color: #000;
+        background-image:
+          linear-gradient(transparent 91%, rgba(0,255,204,0.08) 92%),
+          linear-gradient(90deg, transparent 91%, rgba(0,255,204,0.06) 92%);
+        background-size: 100% 22px, 22px 100%;
+        background-attachment: fixed;
+        color: #e5ffe5;
+        font-family: "Courier New", ui-monospace, monospace;
+      }
+
+      /* Neon glitch logo */
+      .y2k-logo {
+        font-family: Impact, "Anton", system-ui, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: clamp(2.0rem, 3.4vw, 2.6rem);
+        background: linear-gradient(120deg, #00e5ff, #ff00ff, #00ff99);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow:
+          0 0 6px rgba(0, 229, 255, 0.9),
+          0 0 14px rgba(255, 0, 255, 0.9);
+        position: relative;
+      }
+      .y2k-logo::before,
+      .y2k-logo::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        mix-blend-mode: screen;
+        opacity: 0.75;
+      }
+      .y2k-logo::before { color: #00e5ff; transform: translateX(-2px); }
+      .y2k-logo::after { color: #ff00ff; transform: translateX(2px); animation: y2k-glitch 2.2s infinite steps(2, end); }
+
+      @keyframes y2k-glitch {
+        0%, 80%, 100% { clip-path: inset(0 0 0 0); }
+        10% { clip-path: inset(0 0 70% 0); }
+        20% { clip-path: inset(60% 0 0 0); }
+        30% { clip-path: inset(10% 0 40% 0); }
+      }
+
+      /* Nav */
+      #mainNav {
+        background: rgba(0,0,0,0.92);
+        border-bottom: 2px solid #00ffcc;
+      }
+      #mainNav.scrolled {
+        box-shadow: 0 0 22px rgba(0,255,204,0.5);
+      }
+
+      .nav-dropdown { display:none; }
+      .group:hover .nav-dropdown { display:block; }
+
+      /* Win95 window */
+      .win95-window {
+        background: #c0c0c0;
+        border-top: 2px solid #fff;
+        border-left: 2px solid #fff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        box-shadow: 4px 4px 0 #000;
+      }
+      .win95-titlebar {
+        background: linear-gradient(90deg,#000080,#1084d0);
+        color: #fff;
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .win95-controls span {
+        width: 18px;
+        height: 18px;
+        display: inline-block;
+        border: 1px solid #fff;
+        text-align: center;
+        background:#c0c0c0;
+        margin-left: 2px;
+        font-weight:bold;
+        line-height: 16px;
+      }
+
+      /* Layout panel */
+      .layout-panel {
+        position: fixed;
+        top:0;
+        right:0;
+        width:360px;
+        height:100vh;
+        background:rgba(0,0,0,0.96);
+        border-left:2px solid #00ffcc;
+        transform:translateX(100%);
+        transition:.35s;
+        z-index:9999;
+        padding:28px 20px;
+        overflow-y:auto;
+      }
+      .layout-panel.active { transform:translateX(0); }
+
+      .layout-btn {
+        border:1px solid #00ffcc;
+        color:#00ffcc;
+        padding:12px 16px;
+        margin:12px 0;
+        display:block;
+        text-align:center;
+        letter-spacing:0.15em;
+        text-transform:uppercase;
+        font-size:0.75rem;
+      }
+      .layout-btn:hover { background:#00ffcc; color:#000; }
+    }
+  </style>
+
+</head>
+
+<body class="scroll-smooth">
+
+<!-- ================= NAV ================= -->
+<nav class="fixed top-0 left-0 w-full z-40" id="mainNav">
+  <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+
+    <!-- LOGO -->
+    <a href="layout-1990-2035.html" class="y2k-logo" data-text="Porcelain Witness">Porcelain Witness</a>
+
+    <!-- MENU -->
+    <div class="hidden md:flex space-x-8 text-xs tracking-[0.2em] uppercase items-center">
+      <a href="layout-1990-2035.html" class="text-[#e5ffe5] hover:text-[#00ffcc]">Home</a>
+      <a href="collections-1990-2035.html" class="text-[#e5ffe5] hover:text-[#00ffcc]">Collections</a>
+
+      <div class="relative group cursor-pointer">
+        <span class="text-[#e5ffe5] hover:text-[#00ffcc] flex items-center gap-1">
+          Exhibition <i class="fa fa-angle-down"></i>
+        </span>
+        <div class="absolute left-0 top-full nav-dropdown pt-3 hidden group-hover:block">
+          <div class="bg-black/95 border border-[#00ffcc]/40">
+            <a href="timeline-1990-2035.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:text-[#00ffcc] border-b border-white/10">Timeline Narrative</a>
+            <a href="technique-1990-2035.html" class="block px-6 py-3 text-xs text-[#e5ffe5] hover:text-[#00ffcc] border-b border-white/10">Craft Narrative</a>
+            <a href="culture-1990-2035.html" class="block px-6 py-3 text-xs text-[#00ffcc] font-bold">Culture Narrative</a>
+          </div>
+        </div>
+      </div>
+
+      <a href="aboutus-1990-2035.html" class="text-[#e5ffe5] hover:text-[#00ffcc]">About Us</a>
+
+      <button id="layoutToggle" class="text-[#00ffcc] border border-[#00ffcc] px-3 py-1 text-xs uppercase tracking-widest">
+        Choose Your Layout
+      </button>
+    </div>
+
+    <!-- Mobile -->
+    <button class="md:hidden text-[#e5ffe5] text-2xl" id="menuBtn"><i class="fa fa-bars"></i></button>
+
+  </div>
+</nav>
+
+
+<!-- MOBILE MENU -->
+<div id="mobileMenu" class="hidden bg-black/95 text-[#e5ffe5] px-6 py-4 space-y-3 md:hidden">
+  <a href="layout-1990-2035.html" class="block py-2 border-b border-[#00ffcc]/40">Home</a>
+  <a href="collections-1990-2035.html" class="block py-2 border-b border-[#00ffcc]/40">Collections</a>
+
+  <div class="border-b border-[#00ffcc]/40 pb-3">
+    <p class="py-2 uppercase tracking-widest text-[#00ffcc]">Exhibition</p>
+    <div class="pl-4 space-y-2 text-sm">
+      <a href="timeline-1990-2035.html" class="block hover:text-[#00ffcc]">Timeline Narrative</a>
+      <a href="technique-1990-2035.html" class="block hover:text-[#00ffcc]">Craft Narrative</a>
+      <a href="culture-1990-2035.html" class="block text-[#00ffcc] font-bold">Culture Narrative</a>
+    </div>
+  </div>
+
+  <a href="aboutus-1990-2035.html" class="block py-2">About Us</a>
+  <button id="mobileLayoutToggle" class="block w-full text-left py-2">Choose Your Layout</button>
+</div>
+
+
+<!-- =============== LAYOUT PANEL =============== -->
+<div class="layout-panel" id="layoutPanel">
+  <div id="layoutClose" class="text-white hover:text-[#00ffcc] text-xl absolute top-5 right-5 cursor-pointer">
+    <i class="fa fa-times"></i>
+  </div>
+
+  <h3 class="text-xl font-pixel mb-6 text-white tracking-widest">Choose your layout</h3>
+
+  <p class="text-sm leading-relaxed text-[#e5ffe5] mb-8">
+    Switch between different period-inspired visual styles. Content stays the same — only the interface changes.
+  </p>
+
+  <a href="layout-1500-1650.html" class="layout-btn">1500–1650 Layout</a>
+  <a href="layout-1650-1800.html" class="layout-btn">1650–1800 Layout</a>
+  <a href="layout-1800-1900.html" class="layout-btn">1800–1900 Layout</a>
+  <a href="layout-1900-1990.html" class="layout-btn">1900–1990 Layout</a>
+  <a href="layout-1990-2035.html" class="layout-btn" style="background:#00ffcc;color:#000;">1990–2035 Layout (Current)</a>
+  <a href="layout-2035-future.html" class="layout-btn">2035–Future Layout</a>
+</div>
+
+
+<!-- =============== HERO / WIN95 WINDOW =============== -->
+<header class="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20 md:pt-24">
+  <div class="absolute inset-0 z-0">
+    <div class="absolute inset-0 bg-gradient-to-br from-black via-black/80 to-black/90"></div>
+  </div>
+
+  <div class="container mx-auto px-4 md:px-8 relative z-10">
+    <div class="win95-window max-w-4xl mx-auto p-4 md:p-6">
+
+      <div class="win95-titlebar">
+        <span>CULTURE_NARRATIVE.EXE — 1990–2035 MODE</span>
+        <div class="win95-controls"><span>_</span><span>□</span><span>X</span></div>
+      </div>
+
+      <div class="bg-[#e0e0e0] px-6 py-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-black mb-4 tracking-[0.12em]">
+          CULTURE NARRATIVE
+        </h1>
+        <p class="text-sm md:text-base text-black leading-relaxed mb-4">
+          Explore how porcelain travelled, transformed, absorbed, and reshaped global visual languages across five centuries.
+        </p>
+        <a href="#culture-start" class="btn-95 mt-2"><i class="fa fa-play"></i> Start · Culture Narrative</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- =============== MAIN CONTENT =============== -->
+<main id="culture-start" class="pt-20 pb-16">
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-10">
+      <p class="text-xs tracking-[0.28em] uppercase text-[#00ffcc] mb-2">
+        Exhibition · Culture Narrative
+      </p>
+
+      <h1 class="max-w-5xl font-serif text-2xl md:text-3xl lg:text-4xl font-semibold text-[#00e5ff] mb-3 leading-snug">
+        Flows on Porcelain: <br>
+        <span class="text-xl md:text-2xl lg:text-3xl">
+          Civilizations in Motion and the Making of a Global Imagination
+        </span>
+      </h1>
+
+      <div class="max-w-8xl">
+        <p class="text-sm md:text-base text-[#e5ffe5] leading-relaxed mb-3">
+          From its origins, porcelain travelled across regions, absorbing, translating, and reshaping global visual languages. 
+          Through eight works spanning five centuries, this exhibition traces material importation, aesthetic adaptation, courtly 
+          hybrid painting, regional trade, urban consumption, political communication, and contemporary co-creation. Porcelain 
+          emerges as both a medium of dialogue and a maker of global imagination.
+        </p>
+        <div class="mt-6 border-t border-[#00ffcc]/40"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-6 md:py-10">
+      <figure class="mx-auto w-1/3 md:w-1/4 overflow-hidden">
+        <img src="images/map_green_transparent.png"
+             alt="Floorplan of the technique storyline within the exhibition"
+             class="w-full h-auto object-contain rounded-lg shadow-lg">
+      </figure>
+    </div>
+  </section>
+
+  <!-- =============== ITEM BLOCKS =============== -->
+
+  <!-- ITEM 1 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item3.png"
+               alt="Blue-and-White Dish with Floral-and-Bird Roundels (cat. no. 2)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            Reinventing a Traveling Motif:<br> The Global Path of the Foreign Lotus
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: Gourd-shaped vase with Indian lotus decoration in wucai painted enamels (cat. no. 1)
+          </p>
+
+          <p>
+            The “foreign lotus” blends the Indian lotus with Persian arabesques and entered China via Indian Ocean trade. 
+            During the Jiajing-Wanli period, the opening of Macau and the Manila Galleon route facilitated the large-scale 
+            circulation of such motifs. Jingdezhen artisans reorganized these designs into symmetrical floral patterns, 
+            giving foreign forms a new aesthetic order in the Chinese context.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ITEM 2 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item8.png"
+               alt="Yangcai Bowl with Four Seasons Flowers (cat. no. 4)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            Material Encounters:<br> Importing and Recasting Enamel Technologies
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: Yangcai Bowl with Four Seasons Flowers (cat. no. 4)
+          </p>
+
+          <p>
+            In the Yongzheng period, European enamel pigments and blanc-de-verre were introduced into the Forbidden City by missionaries. 
+            The Imperial Workshops instructed Jingdezhen to experiment with new porcelain bodies and modify their techniques so that the 
+            wares could accommodate Western chiaroscuro while preserving Chinese floral composition. 
+            This bowl exemplifies a court-level process of 'material importation and stylistic reconstruction', marking a fusion of 
+            Chinese and Western materials and craftsmanship.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ITEM 3 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item5.png"
+               alt="Tea bowl with floral scroll on a black ground (cat. no. 5)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            A Visual Bilingualism:<br> Cross-Cultural Painting in the Imperial Court
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: Vase with figure, flower and bird decoration in yangcai painted enamels (cat. no. 6)
+          </p>
+
+          <p>
+            During the Qianlong reign, Chinese and Western painting entered a phase of deep interaction within the imperial court. 
+            Western artists such as Giuseppe Castiglione introduced linear perspective and light-and-shadow modeling, 
+            giving figures and bird-and-flower subjects a Western realist effect. 
+            The imagery on the vessel becomes a form of “visual bilingualism,” reflecting the empire’s capacity to absorb 
+            and reconfigure global artistic techniques.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ITEM 4 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item9.png"
+               alt="Blue-and-White Snuff Bottle (cat. no. 7)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            A Cross-Cultural Lifestyle:<br> Snuff and Urban Aesthetic Reinvention
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: Blue-and-White Snuff Bottle with Landscape-and-Figure Design (cat. no. 7)
+          </p>
+
+          <p>
+            Snuff originated in Western medicinal and aristocratic culture, and, after entering China through global trade, 
+            became localized as an elegant object of connoisseurship for literati elites. 
+            In the late Qing, within the burgeoning urban consumer culture after the Opium War, snuff bottles emerged as 
+            symbols of a cross-cultural lifestyle: an imported habit reinterpreted as an aesthetic artifact. 
+            They not only reflect the circulation of global commodities but also demonstrate the capacity of urban culture 
+            to absorb and transform foreign influences.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ITEM 5 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item10.png"
+               alt="Lai Nam Thong Covered Jars for the Thai Market (cat. no. 8)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            Regional Networks of Exchange:<br> Courtly Aesthetics in Siam
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: Lai Nam Thong Covered Jars for the Thai Market (cat. no. 8)
+          </p>
+
+          <p>
+            This export porcelain piece was commissioned by the Siamese (modern Thai) court and temples. 
+            While its motifs derive from the ceremonial system of the Thai monarchy, the enamel techniques 
+            were executed by Jingdezhen artisans. It embodies the long-standing, bidirectional exchanges 
+            between China and Southeast Asia: Thai religious and political imagery was transformed into a 
+            ceramic visual language, while Chinese craftsmanship itself evolved in response to regional demands.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ITEM 6 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item13.png"
+               alt="Porcelain sculpture China-Central Asia Friendship (cat. no. 12)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            Political Aesthetics in Porcelain:<br> The Visual Rhetoric of Socialist Internationalism
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: Porcelain sculpture “China–Central Asia Friendship” (cat. no. 12)
+          </p>
+
+          <p>
+            During the Cold War, China used art to forge political symbolism and cultural affinities with Central Asian countries. 
+            This sculpture embodies the visual language of socialist internationalism: the youths' poses and expressions emphasize 
+            “unity,” “friendship,” and a shared “revolutionary community.” 
+            In this context, porcelain becomes more than an aesthetic medium—it functions as an instrument of political communication 
+            and international outreach.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ITEM 7 -->
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+
+      <div class="grid md:grid-cols-2 gap-8 items-start">
+        <figure class="w-2/3 md:w-1/2 mx-auto aspect-[4/3] rounded-xl border border-[#00ffcc]/30 bg-black overflow-hidden shadow-lg">
+          <img src="images/item15.jpeg"
+               alt="GIRINO / IL CANTANTE / PIOGGIA NERO / CHE FINE HA FATTO (cat. no. 14)"
+               class="w-full h-full object-cover">
+        </figure>
+
+        <div class="space-y-3 text-[#e5ffe5] text-sm leading-relaxed">
+          <h2 class="font-serif text-2xl font-semibold text-[#00ffcc]">
+            Contemporary Co-Creation:<br> From Export Trade to Collaborative Practice
+          </h2>
+
+          <p class="text-[#00e5ff] italic text-xs md:text-sm">
+            Object: GIRINO / IL CANTANTE / PIOGGIA NERO / CHE FINE HA FATTO (cat. no. 14)
+          </p>
+
+          <p>
+            This installation represents a new twenty-first-century paradigm of collaboration between Jingdezhen and the European art world. 
+            Unlike the export model of earlier centuries or the court-controlled importation of techniques, this work emerges from 
+            horizontal, reciprocal creation. ELICA Studio draws on the Italian “istoriato” tradition and engages with Jingdezhen's 
+            porcelain heritage, producing a genuinely global co-creation in both concept and form.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EPILOGUE -->
+  <section id="tech-epilogue" class="mt-12 md:mt-16 border-t border-[#00ffcc]/40 bg-transparent">
+    <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-10">
+
+      <h2 class="font-serif text-2xl font-semibold text-[#00e5ff] mb-3">
+        Cultural Exchange Epilogue · Mapping Encounters Across Surfaces
+      </h2>
+
+      <p class="text-sm md:text-base text-[#e5ffe5] leading-relaxed mb-4">
+        The cross-cultural journey of porcelain has never ceased. Whether through material adaptation, visual reinvention, 
+        or contemporary collaboration, porcelain remains an open medium for global exchange and imagination. It records the 
+        movement of civilizations and reminds us that culture is never linear, but continually reshaped through encounter, 
+        absorption, and renewal.
+      </p>
+
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 pb-4">
+    <p class="text-xs md:text-sm text-[#00ffcc] text-center">
+      <a href="collections-1990-2035.html" class="underline hover:text-[#fff]">
+        click here to see all the collections
+      </a>
+    </p>
+  </div>
+
+</main>
+<!-- ====================== FOOTER ====================== -->
+<footer class="bg-[#0d0d0d] text-[#00e5ff] py-12 border-t border-[#00ffcc]/30">
+  <div class="max-w-6xl mx-auto px-4 md:px-8">
+
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+      <div>
+        <h3 class="text-3xl font-black tracking-wide neon-title">Porcelain Witness</h3>
+        <p class="text-[#66ffe6] mt-1">Five Centuries of China and the World</p>
+      </div>
+    </div>
+
+    <div class="text-center text-[#66ffe6] border-t border-[#00ffcc]/20 pt-6 text-sm">
+      Authored by UNIBO DHDK · Members: Yuming Lian · Xinyi Guo · Yutong Li
+    </div>
+
+  </div>
+</footer>
+
+<!-- ====================== SCRIPTS ====================== -->
+<script>
+// NAV SHRINK ON SCROLL
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  if (window.scrollY > 10) {
+    nav.classList.add('backdrop-blur-md', 'shadow-lg', 'py-2');
+  } else {
+    nav.classList.remove('backdrop-blur-md', 'shadow-lg', 'py-2');
+  }
+});
+
+// MOBILE MENU TOGGLE
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('hidden');
+});
+
+// Close mobile menu on link click
+document.querySelectorAll('#mobileMenu a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.add('hidden');
+  });
+});
+
+// LAYOUT PANEL
+const layoutToggle = document.getElementById('layoutToggle');
+const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+const layoutPanel = document.getElementById('layoutPanel');
+const layoutClose = document.getElementById('layoutClose');
+
+layoutToggle.addEventListener('click', () => {
+  layoutPanel.classList.toggle('active');
+});
+
+mobileLayoutToggle.addEventListener('click', () => {
+  layoutPanel.classList.toggle('active');
+  document.getElementById('mobileMenu').classList.add('hidden');
+});
+
+layoutClose.addEventListener('click', () => {
+  layoutPanel.classList.remove('active');
+});
+
+// IMAGE FADE-IN
+document.addEventListener('DOMContentLoaded', function() {
+  const imgs = document.querySelectorAll('img');
+  imgs.forEach(img => {
+    img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+    img.onload = () => {
+      img.classList.remove('opacity-0');
+      img.classList.add('opacity-100');
+    }
+    if (img.complete) {
+      img.classList.remove('opacity-0');
+      img.classList.add('opacity-100');
+    }
+  });
+});
+</script>
+
+</body>
+</html>

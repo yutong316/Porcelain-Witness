@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>The Soul of Craft – 1800-1900 Era Style</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vintage: {
+                paper: '#F0EAD6',   /* 羊皮纸背景 */
+                ink: '#2C241E',     /* 墨色文字 */
+                red: '#8B3A3A',     /* 朱砂红 */
+                green: '#3A5A40',   /* 墨绿 */
+                gold: '#8B7355',    /* 古铜金 */
+                cream: '#FFFDD0',   /* 奶油色 */
+                border: '#5C5046'   /* 边框深灰 */
+            },
+          },
+          fontFamily: {
+            sans: ['Lora', 'serif'], /* 正文用衬线 */
+            serif: ['"Playfair Display"', '"Noto Serif SC"', 'serif'], /* 标题 */
+          },
+          boxShadow: {
+            'retro': '4px 4px 0px #8B7355', /* 复古硬阴影 */
+            'soft': '0 4px 20px rgba(44, 36, 30, 0.1)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    /* 整个页面很淡的卡其色背景（近白） */
+    body {
+      background: #F0EAD6; /* 羊皮纸 */
+    }
+    .section-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #8B7355 transparent;
+    }
+    .section-scroll::-webkit-scrollbar { width: 6px; }
+    .section-scroll::-webkit-scrollbar-track { background: transparent; }
+    .section-scroll::-webkit-scrollbar-thumb {
+      background: #8B7355;
+      border-radius: 999px;
+    }
+    
+    main p,
+    main li {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+  </style>
+
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      /* 复古双线边框 */
+      .border-double-vintage {
+        border: 4px double #8B7355;
+      }
+      /* 纸张纹理背景 */
+      .bg-paper-texture {
+        background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+        background-blend-mode: multiply;
+      }
+      /* 图片复古滤镜 */
+      .vintage-img {
+        filter: sepia(30%) contrast(95%);
+        transition: filter 0.5s ease;
+      }
+      .vintage-img:hover {
+        filter: sepia(0%) contrast(100%);
+      }
+
+      /* 滚动动画 */
+      .animate-slide-in {
+        opacity: 0;
+        transform: translateX(-50px);
+        transition: opacity 1.5s ease, transform 1.5s ease;
+      }
+      .animate-slide-in.active {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* --- 导航下拉菜单动画 --- */
+      .nav-dropdown {
+          display: none;
+          animation: fadeInDropdown 0.2s ease-in-out;
+      }
+      .group:hover .nav-dropdown {
+          display: block;
+      }
+      @keyframes fadeInDropdown {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* 布局面板样式 */
+      .layout-panel {
+        position: fixed; top: 0; right: 0; width: 380px; height: 100vh;
+        background: #F0EAD6; border-left: 4px double #8B7355; z-index: 9999;
+        padding: 30px 20px; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto;
+      }
+      .layout-panel.active { transform: translateX(0); }
+      
+      .layout-btn {
+        padding: 12px 20px; border: 1px solid #8B7355; margin-top: 5px; cursor: pointer; display: block; width: 100%; text-align: left; font-family: 'Playfair Display', serif; transition: all 0.3s;
+      }
+      .layout-btn:hover { background: #8B3A3A; color: #F0EAD6; border-color: #8B3A3A; }
+    }
+  </style>
+
+  <style>
+    .artifact-image-wrapper { position: relative; cursor: pointer; }
+    .artifact-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #F0EAD6;
+      background: rgba(44, 36, 30, 0.6); opacity: 0; transition: opacity 0.2s ease; font-family: 'Playfair Display', serif; font-style: italic;
+    }
+    .artifact-image-wrapper:hover .artifact-overlay { opacity: 1; }
+
+    .artifact-modal {
+      position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+    }
+    .artifact-modal.active { display: flex; }
+    .artifact-modal-backdrop {
+      position: absolute; inset: 0; background: rgba(44, 36, 30, 0.85);
+    }
+    .artifact-modal-content {
+      position: relative; max-width: 90vw; max-height: 90vh;
+      background: #F0EAD6; border: 4px double #8B7355;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); padding: 1rem; z-index: 1;
+    }
+    .artifact-modal-image-wrapper {
+      max-width: 80vw; max-height: 80vh; overflow: hidden; border: 1px solid #8B7355;
+    }
+    .artifact-modal-image-wrapper img {
+      display: block; max-width: 100%; max-height: 80vh; object-fit: contain;
+    }
+    .artifact-modal-close {
+      position: absolute; top: -15px; right: -15px; font-size: 1.5rem; width: 30px; height: 30px;
+      line-height: 30px; text-align: center; background: #8B3A3A; color: #F0EAD6;
+      border: 1px solid #2C241E; cursor: pointer; border-radius: 50%; font-family: serif;
+    }
+    .artifact-modal-close:hover { background: #2C241E; }
+  </style>
+</head>
+
+<body class="bg-vintage-paper text-vintage-ink font-sans scroll-smooth bg-paper-texture">
+
+  <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-vintage-ink text-vintage-paper border-b-4 border-double border-vintage-gold shadow-lg" id="mainNav">
+    <div class="container mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+      <a href="layout-1800-1900.html" class="text-2xl font-serif font-bold italic tracking-wide hover:text-vintage-gold transition-colors">
+        <i class="fa fa-university mr-2"></i>Porcelain Witness
+      </a>
+      
+      <div class="hidden md:flex space-x-8 items-center font-serif text-sm tracking-widest uppercase h-full">
+        <a href="layout-1800-1900.html" class="hover:text-vintage-gold transition-colors">Home</a>
+        <a href="1800-1900layout collection.html" class="hover:text-vintage-gold transition-colors">Collections</a>
+        
+        <div class="relative group h-full flex items-center cursor-pointer">
+          <span class="hover:text-vintage-gold transition-colors flex items-center gap-1">
+            EXHIBITION <i class="fa fa-angle-down text-sm ml-1"></i>
+          </span>
+          <div class="nav-dropdown absolute top-full left-0 w-56 pt-4">
+            <div class="bg-vintage-paper border-4 double border-vintage-gold shadow-xl">
+              <a href="1800-1900 timeline web.html" class="block px-6 py-3 text-sm text-vintage-ink hover:text-vintage-red hover:bg-vintage-gold/10 transition-colors border-b border-vintage-gold/30 font-bold">Timeline Narrative</a>
+              <a href="1800-1900 technique narrative web.html" class="block px-6 py-3 text-sm text-vintage-ink hover:text-vintage-red hover:bg-vintage-gold/10 transition-colors border-b border-vintage-gold/30 font-bold">Craft Narrative</a>
+              <a href="1800-1900 culture narrative web.html" class="block px-6 py-3 text-sm text-vintage-ink hover:text-vintage-red hover:bg-vintage-gold/10 transition-colors font-bold">Culture Narrative</a>
+            </div>
+          </div>
+        </div>
+
+        <a href="1800-1900layout aboutus.html" class="hover:text-vintage-gold transition-colors">About Us</a>
+        <button id="layoutToggle" class="border border-vintage-gold px-3 py-1 text-xs hover:bg-vintage-gold hover:text-vintage-ink transition-colors flex items-center gap-2">
+          1800-1900 Style <i class="fa fa-chevron-down"></i>
+        </button>
+      </div>
+      
+      <button class="md:hidden text-vintage-paper text-2xl" id="menuBtn">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+    <div class="md:hidden hidden bg-vintage-paper border-b-4 double border-vintage-gold absolute w-full z-50" id="mobileMenu">
+      <div class="container mx-auto px-4 py-6 flex flex-col space-y-4 font-serif font-bold uppercase tracking-widest text-vintage-ink">
+        <a href="layout-1800-1900.html" class="py-2 border-b border-vintage-gold/30 hover:text-vintage-red">Home</a>
+        <a href="1800-1900layout collection.html" class="py-2 border-b border-vintage-gold/30 hover:text-vintage-red">Collections</a>
+        
+        <div class="border-b border-vintage-gold/30 pb-2">
+          <span class="block py-2">Exhibition</span>
+          <div class="flex flex-col pl-6 space-y-3 mt-2 border-l-2 border-vintage-gold">
+            <a href="1800-1900 timeline web.html" class="text-sm normal-case hover:text-vintage-red italic">Timeline Narrative</a>
+            <a href="technique narrative web.html" class="text-sm normal-case hover:text-vintage-red italic">Craft Narrative</a>
+            <a href="culture narrative web.html" class="text-sm normal-case hover:text-vintage-red italic">Culture Narrative</a>
+          </div>
+        </div>
+
+        <a href="1800-1900layout aboutus.html" class="py-2 border-b border-vintage-gold/30 hover:text-vintage-red">About Us</a>
+        <button id="mobileLayoutToggle" class="py-2 text-left text-vintage-red">Choose Layout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout-panel" id="layoutPanel">
+    <div class="layout-close text-vintage-ink hover:text-vintage-red" id="layoutClose">
+      <i class="fa fa-times text-2xl"></i>
+    </div>
+    <h3 class="text-2xl font-serif font-bold text-vintage-ink mb-6 border-b border-vintage-gold pb-2 italic">Select an Era</h3>
+    
+    <div class="space-y-4">
+        <a href="layout-1500-1650.html" class="layout-btn">1500 ~ 1650 (Ming)</a>
+        <a href="layout-1650-1800.html" class="layout-btn">1650 ~ 1800 (High Qing)</a>
+        <a href="layout-1800-1900.html" class="layout-btn bg-vintage-ink text-vintage-paper border-vintage-ink">1800 ~ 1900 (Late Qing)</a>
+        <a href="layout-1900-1990.html" class="layout-btn">1900 ~ 1990 (Modern)</a>
+        <a href="layout-1990-2035.html" class="layout-btn">1990 ~ 2035 (Contemporary)</a>
+        <a href="layout-2035-future.html" class="layout-btn">2035 ~ Future</a>
+    </div>
+  </div>
+
+  <div id="exhibition1"></div>
+
+  <main class="pt-20 md:pt-24 pb-16">
+ 
+  <section class="bg-transparent border-b-4 double border-vintage-gold">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-10 text-center">
+      <p class="text-xs tracking-[0.3em] uppercase text-vintage-green mb-2 font-bold">
+        Exhibition · Crafts Narrative
+      </p>
+  
+      <h1 class="max-w-5xl mx-auto font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-vintage-ink mb-6 leading-tight italic">
+        The Soul of Craft<br>
+        <span class="text-2xl md:text-3xl not-italic text-vintage-gold">Seven Centuries of Jingdezhen's Artistry</span>
+      </h1>
+  
+      <div class="max-w-4xl mx-auto">
+        <p class="text-lg text-vintage-ink/80 leading-relaxed mb-6 font-serif italic">
+          "This exhibition returns to the essence of ceramic art: the making itself."
+        </p>
+        <p class="text-sm md:text-base text-vintage-ink leading-relaxed">
+           Through seven pivotal techniques, it traces how generations of Jingdezhen artisans transformed 
+           clay and fire into enduring artistry, turning technique into an aesthetic language of its own. 
+           Each method reshaped the look and meaning of porcelain, responding to the cultural, social, 
+           and political forces of its time.
+        </p>
+    </div>
+  </section>
+  
+  <section class="bg-transparent">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 lg:px-6 py-12 md:py-16">
+      <figure class="mx-auto w-1/3 md:w-1/4 p-2 border border-dashed border-vintage-gold bg-vintage-cream shadow-retro transform rotate-1">
+        <img src="images/craftmap.jpg"
+             alt="Floorplan of the technique storyline"
+             class="w-full h-auto object-contain vintage-img opacity-90">
+        <figcaption class="text-center text-xs font-serif italic mt-2 text-vintage-ink/60">Fig. 1: Gallery Floorplan</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro">
+          <img src="images/item1.png"
+               alt="Blue-and-White Dish"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique I
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            Foundation: Cobalt and Underglaze
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Blue-and-White Dish with Floral-and-Bird Roundels (cat. no. 2)
+          </p>
+          <p class="first-letter:text-3xl first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-vintage-gold">
+            Blue-and-white porcelain is a form of underglaze decoration. Artisans paint cobalt pigment
+            directly onto the dried clay body, apply a clear glaze, and fire the piece once in a reducing
+            atmosphere at around 1300°C. In the kiln, the cobalt turns a vivid blue and becomes permanently
+            sealed beneath the glaze.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro md:order-last">
+          <img src="images/item2.png"
+               alt="Doucai Bowl"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink md:text-right">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique II
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            The Birth of Doucai
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Bowl with “presenting the treasure” motif (cat. no. 3)
+          </p>
+          <p>
+            Doucai combines two firings. First, cobalt outlines are painted and fired under a clear glaze to
+            produce a blue-and-white base. Then coloured enamels are applied within the outlines and fired
+            again at around 800°C. The appeal of doucai lies in the harmony between the calm underglaze blue
+            and the bright overglaze colours.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro">
+          <img src="images/item3.png"
+               alt="Wucai Gourd Vase"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique III
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            The Flourishing of Wucai
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Gourd-shaped vase with Indian lotus decoration (cat. no. 1)
+          </p>
+          <p>
+            Wucai is a fully developed overglaze enamel technique. Bright pigments, typically red, yellow,
+            green and purple, are painted directly onto an already-fired white glaze and fixed through a
+            low-temperature refiring. With its bold contrasts and vivid palette, wucai marks the independence
+            of overglaze painting.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro md:order-last">
+          <img src="images/item4.png"
+               alt="Falangcai Bowl"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink md:text-right">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique IV
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            Falangcai at Its Peak
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Tea bowl with floral scroll on a black ground (cat. no. 5)
+          </p>
+          <p>
+            Falangcai employs enamel pigments introduced from the West. These colours are stable, richly varied, 
+            and visually textured. Jingdezhen provided the fine white bodies, which were then painted by court 
+            artists and fired at low temperatures in the imperial workshops.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro">
+          <img src="images/item5.png"
+               alt="Yangcai Vase"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique V
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            Yangcai: Western Aesthetics
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Vase with figure, flower and bird decoration (cat. no. 6)
+          </p>
+          <p>
+            Yangcai shares its materials and techniques with falangcai, including Western enamels and shading.
+            However, its motifs and layouts are distinctly Chinese. It represents the integration of Western 
+            methods into Chinese decorative traditions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro md:order-last">
+          <img src="images/item6.png"
+               alt="Famille-rose vase"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink md:text-right">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique VI
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            Narrative in Famille-Rose
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Vase with “Mulan Returning Home” scene (cat. no. 11)
+          </p>
+          <p>
+            Famille-rose enamels allow for subtle shading and soft transitions of colour, making them ideal
+            for narrative scenes. Created by the modern Jingdezhen master Wang Dafan, the piece shows how 
+            Republican-period artists merged literati painting aesthetics with enamel decoration.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-transparent">
+    <div class="max-w-6xl mx-auto px-4 md:px-5 lg:px-6 py-8 md:py-12">
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <figure class="w-3/4 md:w-2/3 mx-auto aspect-[4/3] border-double-vintage bg-vintage-cream p-4 shadow-retro">
+          <img src="images/item7.jpeg"
+               alt="Nine Cranes Dancing"
+               class="w-full h-full object-cover vintage-img border border-vintage-gold">
+        </figure>
+        <div class="space-y-4 text-sm md:text-base leading-relaxed text-vintage-ink">
+          <p class="text-xs tracking-[0.2em] uppercase text-vintage-gold font-bold border-b border-vintage-gold inline-block pb-1">
+            Technique VII
+          </p>
+          <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-red italic">
+            The Limits of Thin-Body
+          </h2>
+          <p class="text-xs text-vintage-green italic font-serif">
+            Object: Nine Cranes Dancing (cat. no. 11)
+          </p>
+          <p>
+            Thin-body porcelain demands extraordinary control. The clay must be thrown to an extremely thin 
+            and even body, then survive firing without warping. Successfully made pieces transmit light and 
+            ring like a chime, a testament to the highest mastery of Jingdezhen's forming techniques.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech-epilogue" class="mt-12 md:mt-16 border-t-4 double border-vintage-gold bg-vintage-paper">
+    <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 py-12 md:py-16 text-center">
+      <h2 class="font-serif text-2xl md:text-3xl font-bold text-vintage-ink mb-6 italic">
+        Technique Epilogue · Learning to Read Surfaces
+      </h2>
+      <p class="text-sm md:text-base text-vintage-ink/80 leading-relaxed mb-4 max-w-3xl mx-auto font-serif">
+        Seen through technique, porcelain is a record of choices: which clay to refine, which pigments to mix,
+        which firing schedule to trust. The seven sections of this exhibition invite visitors to read surfaces 
+        not only as images, but as traces of bodies, tools, and fire.
+      </p>
+      <p class="text-sm md:text-base text-vintage-ink/80 leading-relaxed max-w-3xl mx-auto font-serif">
+        “The Soul of Craft” asks us to look again at porcelain—not as a finished, silent object, but as a living 
+        archive of experiments that continues to shape what ceramic art can be.
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 md:px-5 lg:px-6 pb-8 text-center">
+    <p class="text-xs md:text-sm text-vintage-border font-serif italic">
+      <a href="1800-1900layout collection.html" class="underline hover:text-vintage-red transition-colors">
+        Click here to see all the collections &rarr;
+      </a>
+    </p>
+  </div>
+
+</main>
+
+  <footer class="bg-vintage-ink text-vintage-paper py-12 border-t-4 double border-vintage-gold">
+    <div class="container mx-auto px-4 md:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-8 md:mb-0">
+          <h3 class="text-2xl font-serif font-bold mb-2 italic">Porcelain Witness</h3>
+          <p class="text-vintage-gold">Five Centuries of China and the World</p>
+        </div>
+        
+      </div>
+      <div class="border-t border-vintage-gold/30 mt-8 pt-8 text-center text-vintage-gold/70">
+        <p>Authored by UNIBO DHDK. Members: Yuming Lian, Xinyi Guo, Yutong Li</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="artifact-modal" id="artifactModal" aria-hidden="true">
+    <div class="artifact-modal-backdrop"></div>
+    <div class="artifact-modal-content" role="dialog" aria-modal="true">
+      <button class="artifact-modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="artifact-modal-image-wrapper">
+        <img id="artifactModalImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+      const nav = document.getElementById('mainNav');
+      if (window.scrollY > 50) {
+        // 往下滚时变矮
+        nav.classList.remove('py-3');
+        nav.classList.add('py-2');
+      } else {
+        // 回到顶部时变高
+        nav.classList.add('py-3');
+        nav.classList.remove('py-2');
+      }
+    });
+
+    // 移动端菜单切换
+    document.getElementById('menuBtn').addEventListener('click', function() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // 点击移动端菜单项关闭菜单
+    document.querySelectorAll('#mobileMenu a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+    });
+
+    // 滚动动画
+    function initScrollAnimations() {
+      const animatedElements = document.querySelectorAll('.animate-slide-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { 
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+      animatedElements.forEach(element => observer.observe(element));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const images = document.querySelectorAll('img');
+      images.forEach(img => {
+        img.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+        img.onload = function() {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+        if (img.complete) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        }
+      });
+
+      // 初始化滑块（本页没有 slider，会自动跳过）
+      for (let i = 1; i <= 3; i++) {
+        initSlider(i);
+      }
+
+      initScrollAnimations();
+
+      // 年代布局面板切换逻辑
+      const layoutToggle = document.getElementById('layoutToggle');
+      const mobileLayoutToggle = document.getElementById('mobileLayoutToggle');
+      const layoutPanel = document.getElementById('layoutPanel');
+      const layoutClose = document.getElementById('layoutClose');
+
+      layoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+      });
+      mobileLayoutToggle.addEventListener('click', function() {
+        layoutPanel.classList.toggle('active');
+        document.getElementById('mobileMenu').classList.add('hidden');
+      });
+      layoutClose.addEventListener('click', function() {
+        layoutPanel.classList.remove('active');
+      });
+    });
+
+    // 滑块初始化函数
+    function initSlider(sliderId) {
+      const slidesContainer = document.getElementById(`slider${sliderId}`);
+      if (!slidesContainer) return; 
+      // ... (原有滑块逻辑保留) ...
+    }
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const artifactImgs = document.querySelectorAll('img[src^="images/item"]');
+      const modal = document.getElementById('artifactModal');
+      const modalImg = document.getElementById('artifactModalImage');
+      const backdrop = modal ? modal.querySelector('.artifact-modal-backdrop') : null;
+      const closeBtn = modal ? modal.querySelector('.artifact-modal-close') : null;
+
+      if (!artifactImgs.length || !modal || !modalImg) return;
+
+      function openModal(src, alt) {
+        modalImg.src = src;
+        modalImg.alt = alt || '';
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+        modalImg.src = '';
+        document.body.style.overflow = '';
+      }
+
+      artifactImgs.forEach(function (img) {
+        const wrapper = img.parentElement;
+        if (!wrapper) return;
+        wrapper.classList.add('artifact-image-wrapper');
+        const overlay = document.createElement('div');
+        overlay.className = 'artifact-overlay';
+        overlay.textContent = 'examine'; /* 改为 examine 更复古 */
+        wrapper.appendChild(overlay);
+        wrapper.addEventListener('click', function () {
+          openModal(img.getAttribute('src'), img.getAttribute('alt'));
+        });
+      });
+
+      if (backdrop) backdrop.addEventListener('click', closeModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('active')) {
+          closeModal();
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
